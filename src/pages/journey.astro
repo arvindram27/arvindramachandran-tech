@@ -1,0 +1,91 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/portfolio.css";
+---
+
+<Base title="Journey · Arvind Ramachandran" description="From six years of civil services and regulatory exam preparation to building data and AI systems in public.">
+  <section class="jrn" data-reveal>
+    <div class="wrap">
+      <div class="eyebrow">Journey</div>
+      <h1>How I got here.</h1>
+      <p class="intro">I spent six years preparing for the civil services and regulatory exams. Those years taught me how policy, budgets and capital markets actually work. Then I stopped preparing and started building.</p>
+    </div>
+  </section>
+
+  <div class="jrn-list">
+    <div class="wrap jrn-track">
+
+      <article class="entry">
+        <div class="when">2017 to 2023</div>
+        <div>
+          <h2>Six years of exams</h2>
+          <p>Six years of exam preparation put me inside the Indian economy in a way no course could. Budgets and monetary policy stopped being headlines and became the material I was tested on. The exams did not work out. What stayed is a working understanding of how policy moves markets. That understanding came with me when I started building.</p>
+        </div>
+      </article>
+
+      <article class="entry">
+        <div class="when">Oct 2023 to Jan 2024<br>Ideabooster Lab</div>
+        <div>
+          <h2>The app I did not ship</h2>
+          <p>I joined a pre-accelerator at MCC MRF Innovation Park with an idea for a learning app. It would put curated course content and a social layer in one place for college students. I did the customer research and built an MVP. I pitched it to mentors and then found that the revenue could not cover the running costs. A pivot to school students had the same problem. I did not ship it. That is where my interest in retrieval started.</p>
+        </div>
+      </article>
+
+      <article class="entry">
+        <div class="when">Jan to Mar 2024</div>
+        <div>
+          <h2>Cakes that would not leave the shop</h2>
+          <p>I spent three months at CK Foods as a new product development intern. I watched customers at the outlets and noticed that a buy one kilo get one kilo cake offer was not converting. People did not think they could carry the cakes home safely. I proposed free home delivery. The company adopted it and deliveries rose by about 25 percent. I also sat with the data analyst there. That was my first look at how data moves through a business.</p>
+        </div>
+      </article>
+
+      <article class="entry">
+        <div class="when">Aug 2025 to now</div>
+        <div>
+          <h2>Building in public</h2>
+          <p>I started with generative art and spent months inside Midjourney learning how a prompt composes a picture. Then I wanted to know what was happening underneath. That curiosity took me from image models to language models and agents. From using them to building with them. Every project since then is public on GitHub with the output it produced and the choices behind it written down.</p>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</Base>
+
+<script>import "../scripts/reveal.js";</script>
+<script>
+  (function () {
+    const track = document.querySelector<HTMLElement>(".jrn-track");
+    if (!track) return;
+    if (!document.documentElement.classList.contains("motion")) return;
+    const entries = Array.from(track.querySelectorAll<HTMLElement>(".entry"));
+    if (!entries.length || !("IntersectionObserver" in window)) return;
+
+    let deepest = -1;
+
+    const updateFill = () => {
+      if (deepest < 0) return;
+      const entry = entries[deepest];
+      const bottom = entry.offsetTop + entry.offsetHeight;
+      const h = track.offsetHeight;
+      const s = h > 0 ? Math.min(1, Math.max(0, bottom / h)) : 0;
+      track.style.setProperty("--fill", String(s));
+    };
+
+    const io = new IntersectionObserver(
+      (list, observer) => {
+        list.forEach((item) => {
+          if (!item.isIntersecting) return;
+          const idx = entries.indexOf(item.target as HTMLElement);
+          if (idx > deepest) deepest = idx;
+          item.target.classList.add("in-view");
+          observer.unobserve(item.target);
+          updateFill();
+        });
+      },
+      { threshold: 0.15 },
+    );
+
+    entries.forEach((e) => io.observe(e));
+    window.addEventListener("resize", updateFill);
+  })();
+</script>

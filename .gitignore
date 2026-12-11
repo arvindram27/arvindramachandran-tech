@@ -25,6 +25,9 @@ pnpm-debug.log*
 # taste-skill working files (inspector screenshots, reports)
 .taste-skill/
 
+# visual verification screenshots
+.verify/
+
 # OS-specific
 .DS_Store
 

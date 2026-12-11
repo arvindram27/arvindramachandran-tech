@@ -297,13 +297,13 @@ export const site: SiteContent = {
       {
         era: "2017",
         title: "Graduation",
-        body: "B.Tech, Mechanical Engineering from Saveetha Engineering College. Next: Civil Services, RBI Grade B, SEBI Grade A.",
+        body: "B.E. Mechanical Engineering from Saveetha Engineering College. Next: Civil Services, RBI Grade B, SEBI Grade A.",
         weight: "normal",
       },
       {
-        era: "2017–2025",
+        era: "2017–2023",
         title: "An interest takes root",
-        body: "Eight years preparing for those exams meant living inside the Indian economy: budgets, monetary policy, capital markets. The exams didn't work out. The interest never left.",
+        body: "Six years preparing for those exams meant living inside the Indian economy: budgets, monetary policy, capital markets. The exams didn't work out. The interest never left.",
         weight: "normal",
       },
       {
@@ -349,7 +349,7 @@ export const site: SiteContent = {
   },
 
   education: {
-    degree: "B.E./B.Tech Mechanical Engineering",
+    degree: "B.E. Mechanical Engineering",
     school: "Saveetha Engineering College",
     period: "2013 – 2017",
   },

@@ -11,6 +11,7 @@
     "check:links": "node scripts/check-links.mjs",
     "preview": "astro preview",
     "check": "astro check",
+    "verify": "node scripts/verify.mjs",
     "favicons": "node scripts/build-favicons.mjs",
     "og": "node scripts/build-og.mjs",
     "astro": "astro"
@@ -27,6 +28,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "linkinator": "^8.1.0",
+    "playwright": "^1.66.0",
     "png-to-ico": "^3.0.2",
     "sharp": "^0.35.4",
     "typescript": "^6.0.3",

@@ -1,0 +1,334 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/portfolio.css";
+---
+
+<Base title="Work · Arvind Ramachandran" description="Three projects, and the decisions behind them: Retail Insights Copilot, Retail Feed Standardizer and CartProof.">
+  <section class="work-head">
+    <div class="wrap grid" data-reveal>
+      <div class="eyebrow" style="grid-column:1/span 8;grid-row:1"><span class="dot"></span>Selected work</div>
+      <h1>
+        <span class="mask"><span class="line">Three projects and the</span></span>
+        <span class="mask"><span class="line">decisions behind them.</span></span>
+      </h1>
+      <p class="intro">The code is public. Each project carries the output it produced and the choices behind it.</p>
+      <div class="count">01 to 03</div>
+      <nav class="proj-jump" aria-label="Projects on this page">
+        <a href="#p1"><span>Retail Insights Copilot</span><span class="n">01</span></a>
+        <a href="#p2"><span>Retail Feed Standardizer</span><span class="n">02</span></a>
+        <a href="#p3"><span>CartProof</span><span class="n">03</span></a>
+      </nav>
+    </div>
+  </section>
+
+  <section class="project" id="p1">
+    <div class="wrap grid" data-reveal>
+      <div class="proj-top">
+        <span class="proj-idx">01 · Featured</span>
+        <a class="proj-link" href="https://github.com/arvindram27/retail-insights-copilot">github.com/arvindram27/retail-insights-copilot</a>
+      </div>
+      <h2>Retail Insights Copilot</h2>
+      <p class="proj-lead">Ask a retail question in plain English and get an answer you can check.</p>
+      <div class="proj-left">
+        <div class="proj-body">
+          <p class="body">Most text to SQL demos trust whatever the model writes. This one does not. A guard parses every query before the database sees it. Any number in the answer has to appear in the evidence the system retrieved.</p>
+          <p class="body">It runs as a FastAPI service with 364 tests. The README says plainly which parts are measured and which are not.</p>
+        </div>
+        <div class="stack">FastAPI · LangGraph · sqlglot<br>Qdrant · SQLite ledger · 364 tests</div>
+      </div>
+
+      <div class="panel" data-typing>
+        <div class="panel-head"><b>app/sqlsafe/validator.py</b><span>python 3.13</span></div>
+        <div class="panel-body">
+          <div class="q" data-type="DROP TABLE orders">DROP TABLE orders</div>
+          <div class="r"><span class="code">R004</span><span>only SELECT queries are allowed</span></div>
+
+          <div class="q" data-type="SELECT * FROM users LIMIT 5">SELECT * FROM users LIMIT 5</div>
+          <div class="r"><span class="code">R008</span><span>table users is not on the allowlist</span></div>
+
+          <div class="q" data-type="SELECT * FROM orders; DELETE FROM orders">SELECT * FROM orders; DELETE FROM orders</div>
+          <div class="r"><span class="code">R003</span><span>exactly one statement is allowed</span></div>
+
+          <div class="q" data-type="WITH x AS (DELETE FROM orders RETURNING *) SELECT * FROM x">WITH x AS (DELETE FROM orders RETURNING *) SELECT * FROM x</div>
+          <div class="r"><span class="code">R007</span><span>data-modifying CTEs are not allowed</span></div>
+
+          <div class="q" data-type="SELECT * FROM orders LIMIT 100000">SELECT * FROM orders LIMIT 100000</div>
+          <div class="r pass"><span class="code">accepted</span><span>rewritten to LIMIT 1000</span></div>
+        </div>
+        <div class="panel-foot">Four refused, one accepted with the row cap applied. The validator from the public repo, run against five queries.</div>
+      </div>
+
+      <div class="dec-wrap">
+        <div class="dec-title">
+          <span class="eyebrow">Decisions</span>
+          <span class="dec-note">from the README and the guard's own rules</span>
+        </div>
+        <div class="dec">
+          <div class="what">The guard decides, not the model</div>
+          <div class="why">
+            <p>The model proposes SQL. A separate validator parses it, allows one read-only statement over allowlisted tables and known columns, and caps the row limit before the database sees anything.</p>
+            <p class="rej"><b>Rejected:</b> asking the prompt to behave and reviewing the output afterwards. A write cannot be undone by reading the answer.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">A refusal is a valid answer</div>
+          <div class="why">
+            <p>Off topic, blocked, ungrounded and uncited all end in a refusal with a reason attached. The workflow has a refusal path of its own rather than treating a no as a crash.</p>
+            <p class="rej"><b>Rejected:</b> always producing something. A confident sentence with nothing behind it is the failure this project exists to catch.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">Evidence references, not result rows</div>
+          <div class="why">
+            <p>An answered run carries the SQL, the cited chunk ids or the Census series codes. The rows are used to check the answer and are not returned by the API.</p>
+            <p class="rej"><b>Rejected:</b> returning the result set. It invites reading the answer as data and widens what the API hands out.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">Every number must appear in the evidence</div>
+          <div class="why">
+            <p>The grounding check matches each figure in the answer against the retrieved evidence. A citation has to be a chunk that was actually retrieved for that question, or the run is refused.</p>
+            <p class="rej"><b>Rejected:</b> a second model pass to review the first. That is the same model grading itself, and it costs another call.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">Caps default to deny</div>
+          <div class="why">
+            <p>A price book holds the estimates. A SQLite ledger reserves the estimate before a call and settles it to the actual usage after. Per call and per run caps both start at zero, and zero means deny.</p>
+            <p class="rej"><b>Rejected:</b> a monthly alert. It tells you the money is gone after it has gone.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">No accuracy number without a measured row</div>
+          <div class="why">
+            <p>The results table has rows that read "not run". The 50 question golden run scores 50 of 50 on a fake provider, and the README says plainly that this proves plumbing, not quality.</p>
+            <p class="rej"><b>Rejected:</b> quoting the pass rate as accuracy. A blank is not a result.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="after">
+        <div>
+          <h4>What broke</h4>
+          <ul>
+            <li>Document retrieval is built and tested in the harness, but the API starts with no vector store and refuses document questions. Wiring the local store into the API is still planned.</li>
+            <li>The written data dictionary lists eight tables while the model has nine. Found by reading the doc against the code.</li>
+            <li>The approval gate has no login and the checkpointer is in memory, so a pending approval does not survive a restart. Both are written down in the README instead of hidden.</li>
+          </ul>
+        </div>
+        <div class="refl-wrap">
+          <h4>What I would do differently</h4>
+          <p class="refl">I would update the data dictionary as the schema changed instead of leaving it a table behind.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="project" id="p2">
+    <div class="wrap grid" data-reveal>
+      <div class="proj-top">
+        <span class="proj-idx">02 · Data engineering</span>
+        <a class="proj-link" href="https://github.com/arvindram27/retail-feed-standardizer">github.com/arvindram27/retail-feed-standardizer</a>
+      </div>
+      <h2>Retail Feed Standardizer</h2>
+      <p class="proj-lead">Two retailer feeds land in one table. Every row is accounted for.</p>
+      <div class="proj-left">
+        <div class="proj-body">
+          <p class="body">Retail data arrives from different systems in different money formats. Rows quietly vanish or get rounded on the way in. This pipeline loads what is valid and quarantines the rest with a reason attached.</p>
+          <p class="body">Every run proves that rows in equals rows loaded plus rows quarantined, per feed and per currency.</p>
+        </div>
+        <div class="stack">PySpark · Delta Lake<br>Docker · pytest · 74 tests</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><b>docs/05_evidence_log.md</b><span>run 17 Nov 2026</span></div>
+        <div class="panel-body">
+          <div class="kv"><span class="k">Feed A</span><span class="v">14 rows in · 4 loaded · 10 quarantined</span></div>
+          <div class="kv"><span class="k">INR</span><span class="v">1050.50 in · 575.50 loaded · 475.00 quarantined</span></div>
+          <div class="kv"><span class="k">USD</span><span class="v">20.00 in · 0.00 loaded · 20.00 quarantined</span></div>
+          <div class="kv"><span class="k">Feed B</span><span class="v">12 rows in · 5 loaded · 7 quarantined</span></div>
+          <div class="kv"><span class="k">Tests</span><span class="v">74 passed, 0 failed</span></div>
+        </div>
+        <div class="panel-foot">One run over both fixture files, exit code 0. Rows in equal rows loaded plus rows quarantined, per feed and per currency.</div>
+      </div>
+
+      <div class="dec-wrap">
+        <div class="dec-title">
+          <span class="eyebrow">Decisions</span>
+          <span class="dec-note">docs/02_decision_log.md, entries D1 to D14</span>
+        </div>
+        <div class="dec">
+          <div class="what">One row per source record</div>
+          <div class="why">
+            <p>Several orders for the same product on the same day are real, separate sales. Collapsing them would hide sales and break the promise that every input row is accounted for. Daily totals come from a view later.</p>
+            <p class="rej"><b>Rejected:</b> one row per product per day, built during ingestion. It would lose transactions and make reconciliation against the input rows impossible.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">Quarantine instead of overwrite</div>
+          <div class="why">
+            <p>A conflicting row is quarantined and never overwrites a loaded row. The project has to be able to explain why a number changed, and a silent overwrite destroys the explanation.</p>
+            <p class="rej"><b>Rejected:</b> last write wins. It hides conflicts and makes totals depend on arrival order.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">Stop on partial state instead of repairing it</div>
+          <div class="why">
+            <p>If a control record shows a run that started and never finished, the job stops with PARTIAL_STATE. The check spans every earlier run for that file identity, so a later run cannot hide an unfinished file.</p>
+            <p class="rej"><b>Rejected:</b> retry or clean up automatically. Automatic repair needs assumptions the project cannot justify yet, and could duplicate or delete data.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">Identity is source system plus record id</div>
+          <div class="why">
+            <p>A record id is only unique inside the system that issued it. Currency is a business attribute, so a changed currency is a changed record rather than a different record.</p>
+            <p class="rej"><b>Rejected:</b> putting currency in the key. The same sale could then arrive twice under two currencies and load twice.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">Zero is not the same as not counted</div>
+          <div class="why">
+            <p>A replayed file and a structurally rejected file each write one terminal record with NULL counts, and they sit outside the row and value sums. Zero would claim that rows were counted and none found.</p>
+            <p class="rej"><b>Rejected:</b> writing zeros. That makes an uncounted file look like an empty one.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">No silent rounding, no silent null</div>
+          <div class="why">
+            <p>A valid amount is a finite decimal with at most two places after scaling. Anything else is BAD_TYPE and the row is quarantined. Rounding would change reported money without telling anyone, and null would hide a bad value inside a valid looking row.</p>
+            <p class="rej"><b>Rejected:</b> rounding to two places, or coercing bad values to null. Both make value reconciliation untrustworthy.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">Reconciliation compares two independent sides</div>
+          <div class="why">
+            <p>The expected side is parsed on the driver before the write. The persisted side is read back from Delta and filtered by the four identity columns. A check that compares a value with itself proves nothing.</p>
+            <p class="rej"><b>Rejected:</b> trusting the counts the write returned.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">A feed is a config, not code</div>
+          <div class="why">
+            <p>Each feed has a JSON mapping config with its own mapping version, column mapping, date handling and allowed currencies. Adding a feed should mean adding a config.</p>
+            <p class="rej"><b>Rejected:</b> hard coding each feed in the pipeline, which grows code for every source and makes a mapping change harder to review.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="after">
+        <div>
+          <h4>What broke</h4>
+          <ul>
+            <li>The in-file identity window failed 17 tests in the first run because the source column was missing from the rows being checked. Fixed by passing the source into the check as an argument.</li>
+            <li>Feed A reported a zero NONE line: the persisted side counted a quarantined row towards a currency total even when its amount had not parsed. Found in the second test run and fixed by making both sides follow the same rule.</li>
+            <li>The two feed configs named their required list differently. Found by reading the configs against the code before any run. The code now accepts exactly one name and rejects a config with both or neither.</li>
+            <li>The plan described a seeded random generator. The frozen counts needed exact lines, so the generator writes fixed text with no seed and refuses to overwrite an existing file.</li>
+          </ul>
+        </div>
+        <div class="refl-wrap">
+          <h4>What I would do differently</h4>
+          <p class="refl">I would wire the source into the in-file check from the start instead of finding it through 17 failing tests.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="project" id="p3">
+    <div class="wrap grid" data-reveal>
+      <div class="proj-top">
+        <span class="proj-idx">03 · Agents</span>
+        <a class="proj-link" href="https://github.com/arvindram27/CartProof">github.com/arvindram27/CartProof</a>
+      </div>
+      <h2>CartProof</h2>
+      <p class="proj-lead">An agent claims it added the item. CartProof checks the cart instead of believing it.</p>
+      <div class="proj-left">
+        <div class="proj-body">
+          <p class="body">Agent demos end with the model saying it worked. Here the observed cart decides. A claim of success is never taken as evidence.</p>
+          <p class="body">In the recorded run one add is dropped on purpose, so the check catches a partial cart and the recovery restores it without losing what was already there. That is the reliability question every team shipping an agent has to answer.</p>
+        </div>
+        <div class="stack">Meta model calls · Shopify Storefront API<br>Python · loopback UI · 92 second demo</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><b>live run</b><span>5 Nov 2026</span></div>
+        <div class="panel-body">
+          <div class="kv"><span class="k">model</span><span class="v">Meta muse-spark-1.3</span></div>
+          <div class="kv"><span class="k">fault</span><span class="v">one add dropped before send</span></div>
+          <div class="kv"><span class="k">verdict</span><span class="v">PARTIAL: missing A x1</span></div>
+          <div class="kv"><span class="k">recovery</span><span class="v">one add, then a fresh check</span></div>
+          <div class="kv"><span class="k">final cart</span><span class="v">A=2 / B=1, B preserved</span></div>
+          <div class="kv"><span class="k">usage</span><span class="v">5 model calls, 16 Shopify requests</span></div>
+        </div>
+        <div class="panel-foot">The drop is deliberate, not a provider outage. COMPLETE describes the saved checked read, not a promise about the cart later.</div>
+      </div>
+
+      <div class="dec-wrap">
+        <div class="dec-title">
+          <span class="eyebrow">Decisions</span>
+          <span class="dec-note">from the README and the run record</span>
+        </div>
+        <div class="dec">
+          <div class="what">The cart decides, not the agent</div>
+          <div class="why">
+            <p>The verifier compares observed cart state with a frozen baseline and the requested change. A model's claim of success is never used as the observed state.</p>
+            <p class="rej"><b>Rejected:</b> trusting the tool result the agent returned. That is the thing being tested.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">Deterministic grammar stays the intent authority</div>
+          <div class="why">
+            <p>Explicit SKU parsing decides what was asked. The model cross-checks the intent and picks one action from a constrained allowed set.</p>
+            <p class="rej"><b>Rejected:</b> letting the model interpret the request freely. Intent should not depend on how a model reads a sentence that day.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">A newer read invalidates the verdict</div>
+          <div class="why">
+            <p>Any later read of the cart makes the current verdict stale until that read has been checked. The UI keeps pending, PARTIAL, UNKNOWN, failure and terminal COMPLETE apart.</p>
+            <p class="rej"><b>Rejected:</b> holding the last verdict. A COMPLETE from a minute ago says nothing about the cart now.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">Unknown blocks completion</div>
+          <div class="why">
+            <p>Uncertain ownership or an unknown commit stops the run instead of guessing. Recovery is bounded and has to preserve the items already in the baseline cart.</p>
+            <p class="rej"><b>Rejected:</b> retrying until the cart matches. That turns a detected fault into an undisclosed retry loop.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">Inject the fault before the send</div>
+          <div class="why">
+            <p>The selected action is dropped before any Shopify mutation, so the mismatch the verifier sees is a real observed cart state rather than a simulated one. The drop is labelled as deliberate everywhere it appears.</p>
+            <p class="rej"><b>Rejected:</b> faking the fault inside the verifier. A checker that only meets faults it invented has tested nothing.</p>
+          </div>
+        </div>
+        <div class="dec">
+          <div class="what">Caps and cleanup are part of the run</div>
+          <div class="why">
+            <p>Six model calls, 8,192 output tokens per call, 20 Shopify requests and a 360 second worker limit. Terminal COMPLETE is published only after the worker evidence and the process cleanup pass the parent checks.</p>
+            <p class="rej"><b>Rejected:</b> letting the verifier declare the run complete on its own.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="after">
+        <div>
+          <h4>What broke, and what stays visible</h4>
+          <ul>
+            <li>Shopify writes have no atomic cart version guard. The check detects state after the fact and does not make a concurrent merchant write atomic. The owned mock store has its own version contract, and that is never attributed to Shopify.</li>
+            <li>The 122 passing tests are focused offline validation, not 122 live cases.</li>
+            <li>The dropped action proves this controlled case, not recovery from every timeout or outage.</li>
+            <li>Editing the README changes the working tree, so an older launch receipt cannot authorise the changed tree.</li>
+          </ul>
+        </div>
+        <div class="refl-wrap">
+          <h4>What I would do differently</h4>
+          <p class="refl">I would build the version guard before the check because a check only catches a bad write after it lands.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>import "../scripts/reveal.js";</script>
+<script>import "../scripts/work.js";</script>
