@@ -1,118 +1,146 @@
 (function () {
   if (!document.documentElement.classList.contains("motion")) return;
 
-  var panel = document.querySelector("[data-typing]");
-  if (!panel || !("IntersectionObserver" in window)) return;
-  var queries = panel.querySelectorAll(".q[data-type]");
-  var rows = panel.querySelectorAll(".r");
-  if (!queries.length) return;
-  var full = [];
-  for (var q = 0; q < queries.length; q++) {
-    full.push(queries[q].getAttribute("data-type"));
-  }
-  for (var r = 0; r < rows.length; r++) {
-    rows[r].style.opacity = "0";
+  var panels = document.querySelectorAll("[data-typing]");
+  if (!panels.length || !("IntersectionObserver" in window)) return;
+
+  for (var p = 0; p < panels.length; p++) {
+    initPanel(panels[p]);
   }
 
-  var ready = false, started = false, cancelled = false, done = false, vio = null;
+  function initPanel(panel) {
+    var queries = panel.querySelectorAll(".q[data-type]");
+    var kvRows = panel.querySelectorAll(".kv");
+    var units = [];
+    var i;
 
-  // Reserve each query line at its final height first, so typing can never
-  // reflow the panel or shift anything below it, at any width.
-  function reserve() {
-    for (var i = 0; i < queries.length; i++) {
-      queries[i].textContent = full[i];
-      queries[i].style.minHeight = queries[i].offsetHeight + "px";
-    }
-    for (var k = 0; k < queries.length; k++) {
-      queries[k].textContent = "";
-    }
-    ready = true;
-    if (started) run();
-  }
-
-  // If the panel leaves the viewport mid reveal, finish it in one go: no work
-  // runs off screen, and it is never left half typed for the next visit.
-  function finish() {
-    if (done) return;
-    done = true;
-    cancelled = true;
-    for (var i = 0; i < queries.length; i++) {
-      queries[i].textContent = full[i];
-    }
-    for (var r = 0; r < rows.length; r++) {
-      rows[r].style.transition = "none";
-      rows[r].style.opacity = "1";
-    }
-    if (vio) vio.disconnect();
-  }
-
-  function typeLine(el, str, complete) {
-    var shown = -1, start = 0;
-    function frame(ts) {
-      if (cancelled) return;
-      if (!start) start = ts;
-      var n = Math.min(str.length, Math.floor((ts - start) / 18));
-      if (n !== shown) {
-        shown = n;
-        el.textContent = str.slice(0, n);
+    if (queries.length) {
+      for (i = 0; i < queries.length; i++) {
+        units.push({
+          typeEl: queries[i],
+          revealEl: queries[i].nextElementSibling,
+          measureEl: queries[i],
+          full: queries[i].getAttribute("data-type"),
+        });
       }
-      if (n < str.length) {
-        requestAnimationFrame(frame);
-      } else {
-        complete();
+    } else if (kvRows.length) {
+      for (i = 0; i < kvRows.length; i++) {
+        var label = kvRows[i].querySelector(".k");
+        if (!label) continue;
+        units.push({
+          typeEl: label,
+          revealEl: kvRows[i].querySelector(".v"),
+          measureEl: kvRows[i],
+          full: label.textContent,
+        });
       }
     }
-    requestAnimationFrame(frame);
-  }
 
-  function run() {
-    if (!ready || cancelled) return;
-    var index = 0;
-    (function next() {
-      if (cancelled || index >= queries.length) return;
-      var el = queries[index];
-      typeLine(el, full[index], function () {
+    if (!units.length) return;
+
+    for (i = 0; i < units.length; i++) {
+      if (units[i].revealEl) units[i].revealEl.style.opacity = "0";
+    }
+
+    var ready = false, started = false, cancelled = false, done = false, vio = null;
+
+    // Reserve every line or row at its final height first, so typing cannot
+    // reflow the panel or shift anything below it, at any width.
+    function reserve() {
+      for (var i = 0; i < units.length; i++) {
+        units[i].typeEl.textContent = units[i].full;
+        units[i].measureEl.style.minHeight = units[i].measureEl.offsetHeight + "px";
+      }
+      for (var k = 0; k < units.length; k++) {
+        units[k].typeEl.textContent = "";
+      }
+      ready = true;
+      if (started) run();
+    }
+
+    // If this panel leaves the viewport mid reveal, finish it in one go: no
+    // work runs off screen, and it is never left half typed for the next visit.
+    function finish() {
+      if (done) return;
+      done = true;
+      cancelled = true;
+      for (var i = 0; i < units.length; i++) {
+        units[i].typeEl.textContent = units[i].full;
+        if (units[i].revealEl) {
+          units[i].revealEl.style.transition = "none";
+          units[i].revealEl.style.opacity = "1";
+        }
+      }
+      if (vio) vio.disconnect();
+    }
+
+    function typeLine(el, str, complete) {
+      var shown = -1, start = 0;
+      function frame(ts) {
         if (cancelled) return;
-        var row = el.nextElementSibling;
-        if (row) {
-          row.style.transition = "opacity .3s ease";
-          row.style.opacity = "1";
+        if (!start) start = ts;
+        var n = Math.min(str.length, Math.floor((ts - start) / 18));
+        if (n !== shown) {
+          shown = n;
+          el.textContent = str.slice(0, n);
         }
-        index++;
-        setTimeout(next, 200);
-      });
-    })();
-  }
-
-  var pio = new IntersectionObserver(
-    function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting && !started) {
-          started = true;
-          pio.disconnect();
-          run();
+        if (n < str.length) {
+          requestAnimationFrame(frame);
+        } else {
+          complete();
         }
-      });
-    },
-    { threshold: 0.15 },
-  );
-  pio.observe(panel);
+      }
+      requestAnimationFrame(frame);
+    }
 
-  vio = new IntersectionObserver(
-    function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting && started && !done) {
-          finish();
-        }
-      });
-    },
-    { threshold: 0 },
-  );
-  vio.observe(panel);
+    function run() {
+      if (!ready || cancelled) return;
+      var index = 0;
+      (function next() {
+        if (cancelled || index >= units.length) return;
+        var unit = units[index];
+        typeLine(unit.typeEl, unit.full, function () {
+          if (cancelled) return;
+          if (unit.revealEl) {
+            unit.revealEl.style.transition = "opacity .3s ease";
+            unit.revealEl.style.opacity = "1";
+          }
+          index++;
+          setTimeout(next, 200);
+        });
+      })();
+    }
 
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(reserve);
-  } else {
-    reserve();
+    var pio = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && !started) {
+            started = true;
+            pio.disconnect();
+            run();
+          }
+        });
+      },
+      { threshold: 0.15 },
+    );
+    pio.observe(panel);
+
+    vio = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting && started && !done) {
+            finish();
+          }
+        });
+      },
+      { threshold: 0 },
+    );
+    vio.observe(panel);
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(reserve);
+    } else {
+      reserve();
+    }
   }
 })();

@@ -38,7 +38,7 @@ const person = {
   jobTitle: "Data Engineer",
   // Mirrors the hero lede and the MED summary, both rendered above.
   description:
-    "Data engineer in Chennai building MED, a multi-agent financial intelligence system that measures Price Adjustment Latency.",
+    "Data and AI engineer in Chennai. I build public projects in retail analytics, Delta Lake pipelines and agent reliability, with the evals that keep them honest.",
   knowsAbout: KNOWS_ABOUT,
   address: {
     "@type": "PostalAddress",
