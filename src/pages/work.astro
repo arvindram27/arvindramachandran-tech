@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import "../styles/portfolio.css";
 ---
 
-<Base title="CartProof · Arvind Ramachandran" description="An agent's claim is checked against the cart it changed. A recorded run, a deliberate fault, one bounded recovery and the limits written down next to the result.">
+<Base title="Retail Feed Standardizer · Arvind Ramachandran" description="Two retailer feeds into one standard table, with every row loaded or quarantined with a reason and the counts reconciled per feed and per currency.">
   <section class="work-head">
     <div class="wrap grid" data-reveal>
       <div class="eyebrow" style="grid-column:1/span 8;grid-row:1"><span class="dot"></span>Selected work</div>
@@ -15,7 +15,7 @@ import "../styles/portfolio.css";
       <div class="count">01 to 03</div>
       <nav class="proj-jump" aria-label="Projects on this page">
         <a href="#p1"><span>Retail Insights Copilot</span><span class="n">01</span></a>
-        <a href="#p2"><span>Retail Feed Standardizer</span><span class="n">02</span></a>
+        <a href="#p2"><span>Two retailer feeds land in one table. Every row is accounted for.</span><span class="n">02</span></a>
         <a href="#p3"><span>CartProof</span><span class="n">03</span></a>
       </nav>
     </div>
@@ -121,29 +121,29 @@ import "../styles/portfolio.css";
   <section class="project" id="p2">
     <div class="wrap grid" data-reveal>
       <div class="proj-top">
-        <span class="proj-idx">02 · Data engineering</span>
+        <span class="proj-idx">Retail Feed Standardizer</span>
         <a class="proj-link" href="https://github.com/arvindram27/retail-feed-standardizer">github.com/arvindram27/retail-feed-standardizer</a>
       </div>
-      <h2>Retail Feed Standardizer</h2>
-      <p class="proj-lead">Two retailer feeds land in one table. Every row is accounted for.</p>
+      <h2>Rows that cannot be trusted get a reason, not a silent drop.</h2>
+      <p class="proj-lead">Retail sales arrive from different systems in different money formats. This pipeline loads what is valid, quarantines the rest with a reason, and proves on every run that the rows in equal the rows loaded plus the rows quarantined.</p>
       <div class="proj-left">
         <div class="proj-body">
-          <p class="body">Retail data arrives from different systems in different money formats. Rows quietly vanish or get rounded on the way in. This pipeline loads what is valid and quarantines the rest with a reason attached.</p>
-          <p class="body">Every run proves that rows in equals rows loaded plus rows quarantined, per feed and per currency.</p>
+          <p class="body">Two retailer feeds land in one standard table. Feed A is a store export in CSV. Feed B is an ecommerce feed, one JSON object per line. The same sale arrives with a different field name, a different date format and a different money format.</p>
+          <p class="body">Dropping a row that cannot be parsed is the easy move. It is also how totals stop adding up. This pipeline keeps every row. A valid row lands in the standard Delta table. A refused row lands in quarantine with the rule that refused it. The run does not pass unless the rows in equal the rows loaded plus the rows quarantined, per feed and per currency.</p>
         </div>
-        <div class="stack">PySpark · Delta Lake<br>Docker · pytest · 74 tests</div>
+        <div class="stack">PySpark · Delta Lake · Docker · pytest · 90 tests</div>
       </div>
 
       <div class="panel" data-typing>
-        <div class="panel-head"><b>docs/05_evidence_log.md</b><span>run 17 Nov 2026</span></div>
+        <div class="panel-head"><b>docs/05_evidence_log.md</b><span>· run g3-real-001</span></div>
         <div class="panel-body">
-          <div class="kv"><span class="k">Feed A</span><span class="v">14 rows in · 4 loaded · 10 quarantined</span></div>
-          <div class="kv"><span class="k">INR</span><span class="v">1050.50 in · 575.50 loaded · 475.00 quarantined</span></div>
-          <div class="kv"><span class="k">USD</span><span class="v">20.00 in · 0.00 loaded · 20.00 quarantined</span></div>
-          <div class="kv"><span class="k">Feed B</span><span class="v">12 rows in · 5 loaded · 7 quarantined</span></div>
-          <div class="kv"><span class="k">Tests</span><span class="v">74 passed, 0 failed</span></div>
+          <div class="kv"><span class="k">Files</span><span class="v">3 files · 29 rows in</span></div>
+          <div class="kv"><span class="k">Rows</span><span class="v">10 loaded · 19 quarantined</span></div>
+          <div class="kv"><span class="k">INR</span><span class="v">3865.50 loaded</span></div>
+          <div class="kv"><span class="k">File 3</span><span class="v">R1002 DUPLICATE_ACROSS_FILES · R1003 CONFLICT_ACROSS_FILES · R1020 loaded once</span></div>
+          <div class="kv"><span class="k">Tests</span><span class="v">90 passed, 0 failed</span></div>
         </div>
-        <div class="panel-foot">One run over both fixture files, exit code 0. Rows in equal rows loaded plus rows quarantined, per feed and per currency.</div>
+        <div class="panel-foot">One run over three fixture files. Rows in equal rows loaded plus rows quarantined. Read back from the saved tables: 10 standard rows, 19 quarantine rows, 6 control rows.</div>
       </div>
 
       <div class="dec-wrap">
@@ -161,36 +161,29 @@ import "../styles/portfolio.css";
         <div class="dec">
           <div class="what">Quarantine instead of overwrite</div>
           <div class="why">
-            <p>A conflicting row is quarantined and never overwrites a loaded row. The project has to be able to explain why a number changed, and a silent overwrite destroys the explanation.</p>
+            <p>A conflicting row is quarantined and never overwrites a loaded row. The project has to be able to explain why a number changed. A silent overwrite destroys the explanation.</p>
             <p class="rej"><b>Rejected:</b> last write wins. It hides conflicts and makes totals depend on arrival order.</p>
           </div>
         </div>
         <div class="dec">
-          <div class="what">Stop on partial state instead of repairing it</div>
+          <div class="what">No silent rounding and no silent null</div>
           <div class="why">
-            <p>If a control record shows a run that started and never finished, the job stops with PARTIAL_STATE. The check spans every earlier run for that file identity, so a later run cannot hide an unfinished file.</p>
-            <p class="rej"><b>Rejected:</b> retry or clean up automatically. Automatic repair needs assumptions the project cannot justify yet, and could duplicate or delete data.</p>
+            <p>A valid amount is a finite decimal with at most two places after scaling. Anything else is BAD_TYPE and the row is quarantined. Rounding would change reported money without telling anyone. Null would hide a bad value inside a row that looks valid.</p>
+            <p class="rej"><b>Rejected:</b> rounding to two places, or coercing bad values to null. Both make value reconciliation untrustworthy.</p>
           </div>
         </div>
         <div class="dec">
-          <div class="what">Identity is source system plus record id</div>
+          <div class="what">Identity is the source system plus the record id</div>
           <div class="why">
             <p>A record id is only unique inside the system that issued it. Currency is a business attribute, so a changed currency is a changed record rather than a different record.</p>
             <p class="rej"><b>Rejected:</b> putting currency in the key. The same sale could then arrive twice under two currencies and load twice.</p>
           </div>
         </div>
         <div class="dec">
-          <div class="what">Zero is not the same as not counted</div>
+          <div class="what">A record id that already loaded does not load again</div>
           <div class="why">
-            <p>A replayed file and a structurally rejected file each write one terminal record with NULL counts, and they sit outside the row and value sums. Zero would claim that rows were counted and none found.</p>
-            <p class="rej"><b>Rejected:</b> writing zeros. That makes an uncounted file look like an empty one.</p>
-          </div>
-        </div>
-        <div class="dec">
-          <div class="what">No silent rounding, no silent null</div>
-          <div class="why">
-            <p>A valid amount is a finite decimal with at most two places after scaling. Anything else is BAD_TYPE and the row is quarantined. Rounding would change reported money without telling anyone, and null would hide a bad value inside a valid looking row.</p>
-            <p class="rej"><b>Rejected:</b> rounding to two places, or coercing bad values to null. Both make value reconciliation untrustworthy.</p>
+            <p>Every file is checked against the standard table before anything is written. For the same source system, a record id that already loaded with the same content hash is quarantined as DUPLICATE_ACROSS_FILES. The same id with a different hash is CONFLICT_ACROSS_FILES. A row that already failed a row rule keeps its original reason. The resolved rows are frozen once before the started control row and before both writes, so the three files run in a fixed order and a later file cannot change what an earlier one resolved.</p>
+            <p class="rej"><b>Rejected:</b> comparing record ids across source systems. A record id is only unique inside the system that issued it.</p>
           </div>
         </div>
         <div class="dec">
@@ -200,28 +193,30 @@ import "../styles/portfolio.css";
             <p class="rej"><b>Rejected:</b> trusting the counts the write returned.</p>
           </div>
         </div>
-        <div class="dec">
-          <div class="what">A feed is a config, not code</div>
-          <div class="why">
-            <p>Each feed has a JSON mapping config with its own mapping version, column mapping, date handling and allowed currencies. Adding a feed should mean adding a config.</p>
-            <p class="rej"><b>Rejected:</b> hard coding each feed in the pipeline, which grows code for every source and makes a mapping change harder to review.</p>
-          </div>
-        </div>
       </div>
 
       <div class="after">
         <div>
-          <h4>What broke</h4>
+          <h4>What does not work yet</h4>
           <ul>
-            <li>The in-file identity window failed 17 tests in the first run because the source column was missing from the rows being checked. Fixed by passing the source into the check as an argument.</li>
-            <li>Feed A reported a zero NONE line: the persisted side counted a quarantined row towards a currency total even when its amount had not parsed. Found in the second test run and fixed by making both sides follow the same rule.</li>
-            <li>The two feed configs named their required list differently. Found by reading the configs against the code before any run. The code now accepts exactly one name and rejects a config with both or neither.</li>
-            <li>The plan described a seeded random generator. The frozen counts needed exact lines, so the generator writes fixed text with no seed and refuses to overwrite an existing file.</li>
+            <li>Synthetic data only. Three fixture files and 29 data rows in the recorded run. Spark reads each file on the driver and validates in local mode, so the run proves the accounting, not the scale.</li>
+            <li>The four table writes are separate appends, not one atomic commit. A failure between the started row and the completed row can leave a partial write. No crash recovery is claimed.</li>
+            <li>Replay handling is not in the published repo. A second run into a folder that already holds tables can add the same rows again.</li>
+            <li>Every field read back nullable, so the saved tables do not enforce NOT NULL.</li>
           </ul>
         </div>
         <div class="refl-wrap">
+          <h4>What this does not prove</h4>
+          <p class="refl">The counts reconcile for these three fixtures. That is not a claim about arbitrary retailer files. There is no throughput or accuracy number on this page because none has been measured. One run, one Docker image, no CI and no Databricks run.</p>
+          <p class="refl">The freeze is the one mechanism I cannot point at a failing test for. The suite went from 6 failures in 89 tests to 90 of 90 after the change, which fits a lazy re-read of the stored table between the two writes. No test shows the unfrozen frame changing, so it is consistent with the fix rather than proof of it.</p>
+        </div>
+        <div class="refl-wrap">
+          <h4>How to check it yourself</h4>
+          <p class="refl">The evidence log in the repo carries both recorded runs, the two-file run from 17 November and the three-file run g3-real-001 from 18 November, each against the frozen manifest. The decision log has fourteen manifest. entries, each with the option I rejected. The seven row rules have ids in validation.py, so a quarantined row can be traced from the file to the rule that refused it.</p>
+        </div>
+        <div class="refl-wrap">
           <h4>What I would do differently</h4>
-          <p class="refl">I would wire the source into the in-file check from the start instead of finding it through 17 failing tests.</p>
+          <p class="refl">I would wire the source into the in-file duplicate check from the start instead of finding it through 17 failing tests.</p>
         </div>
       </div>
     </div>
