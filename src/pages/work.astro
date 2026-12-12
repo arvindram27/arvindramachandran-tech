@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import "../styles/portfolio.css";
 ---
 
-<Base title="Work · Arvind Ramachandran" description="Three projects and the decisions behind them: Retail Insights Copilot, Retail Feed Standardizer and CartProof.">
+<Base title="Retail Insights Copilot · Arvind Ramachandran" description="A retail question answered in plain English, with the SQL checked before it runs and every number matched against the evidence it came from.">
   <section class="work-head">
     <div class="wrap grid" data-reveal>
       <div class="eyebrow" style="grid-column:1/span 8;grid-row:1"><span class="dot"></span>Selected work</div>
@@ -24,17 +24,17 @@ import "../styles/portfolio.css";
   <section class="project" id="p1">
     <div class="wrap grid" data-reveal>
       <div class="proj-top">
-        <span class="proj-idx">01 · Featured</span>
+        <span class="proj-idx">Retail Insights Copilot</span>
         <a class="proj-link" href="https://github.com/arvindram27/retail-insights-copilot">github.com/arvindram27/retail-insights-copilot</a>
       </div>
-      <h2>Retail Insights Copilot</h2>
-      <p class="proj-lead">Ask a retail question in plain English and get an answer you can check.</p>
+      <h2>The model writes the query. The guard decides whether it runs.</h2>
+      <p class="proj-lead">Ask a retail question in plain English. The answer comes back with the SQL or the citation it was checked against.</p>
       <div class="proj-left">
         <div class="proj-body">
-          <p class="body">Most text to SQL demos trust whatever the model writes. This one does not. A guard parses every query before the database sees it. Any number in the answer has to appear in the evidence the system retrieved.</p>
-          <p class="body">It runs as a FastAPI service with 364 tests. The README says plainly which parts are measured and which are not.</p>
+          <p class="body">Most text to SQL demos trust whatever the model writes. This one does not. A guard parses every query before the database sees it. One read-only statement. Allowlisted tables and columns only. The row cap applied.</p>
+          <p class="body">Every number in the answer has to appear in the evidence retrieved for that question. When a check fails the run is refused with the reason attached. A refusal is a valid outcome here, not a crash.</p>
         </div>
-        <div class="stack">FastAPI · LangGraph · sqlglot<br>Qdrant · SQLite ledger · 364 tests</div>
+        <div class="stack">FastAPI · LangGraph · sqlglot · Qdrant · SQLite ledger · 364 tests</div>
       </div>
 
       <div class="panel" data-typing>
@@ -66,55 +66,49 @@ import "../styles/portfolio.css";
         <div class="dec">
           <div class="what">The guard decides, not the model</div>
           <div class="why">
-            <p>The model proposes SQL. A separate validator parses it, allows one read-only statement over allowlisted tables and known columns, and caps the row limit before the database sees anything.</p>
+            <p>The model proposes the query. A separate validator parses it and allows one read-only statement over allowlisted tables and known columns. It caps the row limit before the database sees anything.</p>
             <p class="rej"><b>Rejected:</b> asking the prompt to behave and reviewing the output afterwards. A write cannot be undone by reading the answer.</p>
           </div>
         </div>
         <div class="dec">
           <div class="what">A refusal is a valid answer</div>
           <div class="why">
-            <p>Off topic, blocked, ungrounded and uncited all end in a refusal with a reason attached. The workflow has a refusal path of its own rather than treating a no as a crash.</p>
+            <p>Off topic, blocked, ungrounded or uncited all end in a refusal with a reason attached. The workflow has a refusal path of its own.</p>
             <p class="rej"><b>Rejected:</b> always producing something. A confident sentence with nothing behind it is the failure this project exists to catch.</p>
           </div>
         </div>
         <div class="dec">
-          <div class="what">Evidence references, not result rows</div>
+          <div class="what">Every number has to appear in the evidence</div>
           <div class="why">
-            <p>An answered run carries the SQL, the cited chunk ids or the Census series codes. The rows are used to check the answer and are not returned by the API.</p>
-            <p class="rej"><b>Rejected:</b> returning the result set. It invites reading the answer as data and widens what the API hands out.</p>
-          </div>
-        </div>
-        <div class="dec">
-          <div class="what">Every number must appear in the evidence</div>
-          <div class="why">
-            <p>The grounding check matches each figure in the answer against the retrieved evidence. A citation has to be a chunk that was actually retrieved for that question, or the run is refused.</p>
-            <p class="rej"><b>Rejected:</b> a second model pass to review the first. That is the same model grading itself, and it costs another call.</p>
+            <p>The grounding check matches each figure in the answer against the evidence retrieved for that question. A citation has to be a chunk that was actually retrieved, or the run is refused.</p>
+            <p class="rej"><b>Rejected:</b> a second model pass to review the first. That is the same model grading itself. It costs another call.</p>
           </div>
         </div>
         <div class="dec">
           <div class="what">Caps default to deny</div>
           <div class="why">
-            <p>A price book holds the estimates. A SQLite ledger reserves the estimate before a call and settles it to the actual usage after. Per call and per run caps both start at zero, and zero means deny.</p>
+            <p>A price book holds the estimates. A SQLite ledger reserves the estimate before a call and settles it to the actual usage after it. Per call and per run caps both start at zero. Zero means deny.</p>
             <p class="rej"><b>Rejected:</b> a monthly alert. It tells you the money is gone after it has gone.</p>
-          </div>
-        </div>
-        <div class="dec">
-          <div class="what">No accuracy number without a measured row</div>
-          <div class="why">
-            <p>The results table has rows that read "not run". The 50 question golden run scores 50 of 50 on a fake provider, and the README says plainly that this proves plumbing, not quality.</p>
-            <p class="rej"><b>Rejected:</b> quoting the pass rate as accuracy. A blank is not a result.</p>
           </div>
         </div>
       </div>
 
       <div class="after">
         <div>
-          <h4>What broke</h4>
+          <h4>What does not work yet</h4>
           <ul>
-            <li>Document retrieval is built and tested in the harness, but the API starts with no vector store and refuses document questions. Wiring the local store into the API is still planned.</li>
-            <li>The written data dictionary lists eight tables while the model has nine. Found by reading the doc against the code.</li>
-            <li>The approval gate has no login and the checkpointer is in memory, so a pending approval does not survive a restart. Both are written down in the README instead of hidden.</li>
+            <li>Document retrieval is built and tested in the harness. The API starts with no vector store, so it refuses document questions until the local store is wired in.</li>
+            <li>The written data dictionary lists eight tables. The model has nine. I found that by reading the document against the code.</li>
+            <li>The approval gate has no login. The checkpointer lives in memory, so a pending approval does not survive a restart. Both are in the README.</li>
           </ul>
+        </div>
+        <div class="refl-wrap">
+          <h4>What this does not prove</h4>
+          <p class="refl">The 50 question set scores 50 of 50 on a scripted provider. That measures the checks, not the quality of the answers. The README says so on the row itself. The 364 tests run offline. No accuracy number is claimed until a live run measures one.</p>
+        </div>
+        <div class="refl-wrap">
+          <h4>How to check it yourself</h4>
+          <p class="refl">Read the results table in the README. Every row that has not been measured says not run. The guard rules live in app/sqlsafe/validator.py. Each one carries an id you can follow through the tests.</p>
         </div>
         <div class="refl-wrap">
           <h4>What I would do differently</h4>
