@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import "../styles/portfolio.css";
 ---
 
-<Base title="Retail Insights Copilot · Arvind Ramachandran" description="A retail question answered in plain English, with the SQL checked before it runs and every number matched against the evidence it came from.">
+<Base title="CartProof · Arvind Ramachandran" description="An agent's claim is checked against the cart it changed. A recorded run, a deliberate fault, one bounded recovery and the limits written down next to the result.">
   <section class="work-head">
     <div class="wrap grid" data-reveal>
       <div class="eyebrow" style="grid-column:1/span 8;grid-row:1"><span class="dot"></span>Selected work</div>
@@ -230,17 +230,16 @@ import "../styles/portfolio.css";
   <section class="project" id="p3">
     <div class="wrap grid" data-reveal>
       <div class="proj-top">
-        <span class="proj-idx">03 · Agents</span>
+        <span class="proj-idx">CartProof</span>
         <a class="proj-link" href="https://github.com/arvindram27/CartProof">github.com/arvindram27/CartProof</a>
       </div>
-      <h2>CartProof</h2>
-      <p class="proj-lead">An agent claims it added the item. CartProof checks the cart instead of believing it.</p>
+      <h2>The model said the item was added. The cart disagreed.</h2>
+      <p class="proj-lead">CartProof reads the cart, compares it with the frozen baseline and the requested change, then repairs a partial result in one bounded step.</p>
       <div class="proj-left">
         <div class="proj-body">
-          <p class="body">Agent demos end with the model saying it worked. Here the observed cart decides. A claim of success is never taken as evidence.</p>
-          <p class="body">In the recorded run one add is dropped on purpose, so the check catches a partial cart and the recovery restores it without losing what was already there. That is the reliability question every team shipping an agent has to answer.</p>
+          <p class="body">Shopping demos end with the model saying it worked. I do not take that as evidence. In the recorded run one add was dropped on purpose before it reached Shopify, so the mismatch the check saw was a real cart state and not a simulated one. The verdict came back PARTIAL with one A missing. One recovery add restored it and the B that was already there stayed put.</p>
         </div>
-        <div class="stack">Meta model calls · Shopify Storefront API<br>Python · loopback UI · 92 second demo</div>
+        <div class="stack">Meta model calls · Shopify Storefront API · Python · loopback UI · 92 second demo</div>
       </div>
 
       <div class="panel" data-typing>
@@ -262,17 +261,17 @@ import "../styles/portfolio.css";
           <span class="dec-note">from the README and the run record</span>
         </div>
         <div class="dec">
-          <div class="what">The cart decides, not the agent</div>
+          <div class="what">The cart decides, not the claim</div>
           <div class="why">
             <p>The verifier compares observed cart state with a frozen baseline and the requested change. A model's claim of success is never used as the observed state.</p>
             <p class="rej"><b>Rejected:</b> trusting the tool result the agent returned. That is the thing being tested.</p>
           </div>
         </div>
         <div class="dec">
-          <div class="what">Deterministic grammar stays the intent authority</div>
+          <div class="what">The fault is injected before the send</div>
           <div class="why">
-            <p>Explicit SKU parsing decides what was asked. The model cross-checks the intent and picks one action from a constrained allowed set.</p>
-            <p class="rej"><b>Rejected:</b> letting the model interpret the request freely. Intent should not depend on how a model reads a sentence that day.</p>
+            <p>The selected action is dropped before any Shopify mutation. The drop is labelled as deliberate everywhere it appears.</p>
+            <p class="rej"><b>Rejected:</b> faking the fault inside the verifier. A checker that only meets faults it invented has tested nothing.</p>
           </div>
         </div>
         <div class="dec">
@@ -290,16 +289,9 @@ import "../styles/portfolio.css";
           </div>
         </div>
         <div class="dec">
-          <div class="what">Inject the fault before the send</div>
-          <div class="why">
-            <p>The selected action is dropped before any Shopify mutation, so the mismatch the verifier sees is a real observed cart state rather than a simulated one. The drop is labelled as deliberate everywhere it appears.</p>
-            <p class="rej"><b>Rejected:</b> faking the fault inside the verifier. A checker that only meets faults it invented has tested nothing.</p>
-          </div>
-        </div>
-        <div class="dec">
           <div class="what">Caps and cleanup are part of the run</div>
           <div class="why">
-            <p>Six model calls, 8,192 output tokens per call, 20 Shopify requests and a 360 second worker limit. Terminal COMPLETE is published only after the worker evidence and the process cleanup pass the parent checks.</p>
+            <p>Six model calls, 8,192 output tokens per call, 20 Shopify requests and a 360 second worker limit. Terminal COMPLETE is published only after the worker evidence and the process cleanup pass.</p>
             <p class="rej"><b>Rejected:</b> letting the verifier declare the run complete on its own.</p>
           </div>
         </div>
@@ -307,17 +299,24 @@ import "../styles/portfolio.css";
 
       <div class="after">
         <div>
-          <h4>What broke, and what stays visible</h4>
+          <h4>What does not work yet</h4>
           <ul>
-            <li>Shopify writes have no atomic cart version guard. The check detects state after the fact and does not make a concurrent merchant write atomic. The owned mock store has its own version contract, and that is never attributed to Shopify.</li>
-            <li>The 122 passing tests are focused offline validation, not 122 live cases.</li>
-            <li>The dropped action proves this controlled case, not recovery from every timeout or outage.</li>
-            <li>Editing the README changes the working tree, so an older launch receipt cannot authorise the changed tree.</li>
+            <li>Shopify writes here have no atomic cart version guard. The check detects state after the fact. It does not make a concurrent merchant write atomic.</li>
+            <li>The 122 passing tests are focused offline validation. They are not 122 live cases.</li>
+            <li>The owned mock store has its own version contract. That contract is never attributed to Shopify.</li>
           </ul>
         </div>
         <div class="refl-wrap">
+          <h4>What this does not prove</h4>
+          <p class="refl">The dropped action proves this controlled case. It does not prove recovery from every timeout or outage. It says nothing about a general shopping service. COMPLETE describes the saved checked read, not a promise about the cart a minute later.</p>
+        </div>
+        <div class="refl-wrap">
+          <h4>How to check it yourself</h4>
+          <p class="refl">The README carries the verified run table with the model, the request counts and the final cart. The limits list sits right below it. The offline harness shows the version guarded path on the owned mock store.</p>
+        </div>
+        <div class="refl-wrap">
           <h4>What I would do differently</h4>
-          <p class="refl">I would build the version guard before the check because a check only catches a bad write after it lands.</p>
+          <p class="refl">I would build the version guard before the check, because a check only catches a bad write after it lands.</p>
         </div>
       </div>
     </div>
