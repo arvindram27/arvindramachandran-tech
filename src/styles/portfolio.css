@@ -156,7 +156,7 @@ html:has(#contact:target){scroll-padding-top:0}
 @media (min-width:621px){
   #contact{scroll-margin-top:77px;padding-bottom:190px}
 }
-.contact{padding:76px 0 0}
+.contact{padding:12px 0 0}
 .contact .wrap{border-top:1px solid var(--line);padding-top:38px}
 .contact .left{grid-column:1/span 5;grid-row:1;align-self:start}
 .contact h2{font-size:36px}
@@ -374,7 +374,7 @@ html:has(#contact:target){scroll-padding-top:0}
   .steps{margin-top:24px;padding-left:24px}
   .step::before{left:-29px}
   .step p{max-width:none;font-size:16px}
-  .contact{padding:32px 0 0}
+  .contact{padding:12px 0 0}
   .contact .wrap{display:flex;flex-direction:column;padding-top:28px}
   .contact .left{display:contents}
   .contact .wrap > .eyebrow{order:1}
