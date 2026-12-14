@@ -27,7 +27,7 @@
           }
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+      { threshold: 0, rootMargin: "0px 0px -6% 0px" },
     );
 
     for (var j = 0; j < targets.length; j++) {
