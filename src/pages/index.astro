@@ -2,7 +2,6 @@
 import Base from "../layouts/Base.astro";
 import { homeJsonLd } from "../data/jsonld";
 import { Picture } from "astro:assets";
-import avatarImage from "../assets/arvind-avatar-140.jpg";
 import portraitImage from "../assets/arvind-portrait-760.jpg";
 import "../styles/portfolio.css";
 ---
@@ -18,10 +17,10 @@ import "../styles/portfolio.css";
       <Picture
         class="avatar-img"
         pictureAttributes={{ class: "avatar" }}
-        src={avatarImage}
+        src={portraitImage}
         formats={["avif", "webp"]}
-        widths={[60, 120, 140]}
-        sizes="60px"
+        widths={[277, 480, 760]}
+        sizes="128px"
         alt=""
         aria-hidden="true"
         loading="eager"
