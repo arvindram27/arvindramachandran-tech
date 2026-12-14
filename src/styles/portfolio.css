@@ -515,17 +515,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .rule{border:0;border-top:1px solid var(--line);margin:0}
 .rule.ink{border-top-color:var(--ink)}
 
-/* phone: the circle sits beside the headline, the square block and its caption go */
+/* phone: the circle floats beside the opening lines, headline runs full width */
 @media (max-width:620px){
-  .hero .wrap{display:grid;grid-template-columns:74% 1fr;column-gap:16px;padding:16px 0 26px}
-  .hero .eyebrow{grid-column:1/-1}
-  .hero h1{grid-column:1;grid-row:2;margin-top:0;line-height:1.06}
+  .hero .wrap{display:block;padding:16px 0 26px}
+  .hero h1{font-size:28px;line-height:1.1;margin-top:0}
   .hero .avatar{
-    display:block;grid-column:2;grid-row:2;align-self:start;justify-self:end;margin-top:0;
-    width:60px;height:60px;border-radius:50%;object-fit:cover;
+    display:block;float:right;
+    width:50px;height:50px;
+    margin:0 0 0 14px;
+    border-radius:50%;overflow:hidden;
   }
-  .hero .intro{grid-column:1/-1;margin-top:12px}
-  .hero .facts{grid-column:1/-1;margin-top:16px}
+  .hero .avatar .avatar-img{
+    display:block;width:50px;height:50px;
+    border-radius:50%;object-fit:cover;
+  }
+  .hero .intro{margin-top:12px}
+  .hero .facts{margin-top:16px}
   .hero .portrait{display:none}
 }
 
