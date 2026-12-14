@@ -115,6 +115,9 @@ p.body{font-size:17.5px;line-height:1.66;color:var(--body)}
 /* looking for */
 .look .sec-body p{max-width:52ch}
 .tags{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+.tags-block .eyebrow{margin-bottom:12px}
+.tags-block .tags{margin-top:0}
+.tags-block{margin-top:28px}
 .tag{
   font-family:var(--mono);font-size:11.5px;color:var(--body);
   border:1px solid var(--sand-line);border-radius:var(--r-pill);padding:5px 12px;background:#fdfbf6;
@@ -148,6 +151,11 @@ p.body{font-size:17.5px;line-height:1.66;color:var(--body)}
 .kv .k{color:var(--panel-muted)}
 .kv .v{color:#ded6c5}
 /* ---------- contact ---------- */
+html:has(#contact:target){scroll-padding-top:0}
+#contact{scroll-margin-top:112px}
+@media (min-width:621px){
+  #contact{scroll-margin-top:77px;padding-bottom:190px}
+}
 .contact{padding:76px 0 0}
 .contact .wrap{border-top:1px solid var(--line);padding-top:38px}
 .contact .left{grid-column:1/span 5;grid-row:1;align-self:start}
@@ -366,14 +374,14 @@ p.body{font-size:17.5px;line-height:1.66;color:var(--body)}
   .steps{margin-top:24px;padding-left:24px}
   .step::before{left:-29px}
   .step p{max-width:none;font-size:16px}
-  .contact{padding:50px 0 0}
+  .contact{padding:32px 0 0}
   .contact .wrap{display:flex;flex-direction:column;padding-top:28px}
   .contact .left{display:contents}
   .contact .wrap > .eyebrow{order:1}
   .contact h2{order:2;margin-top:10px;font-size:30px}
   .contact .intro{order:3;margin-top:14px;max-width:none}
   .form-card{order:7;margin-top:26px;padding:24px 20px;border-radius:var(--r-lg)}
-  .tags{order:4;margin-top:24px}
+  .tags-block{order:4;margin-top:24px}
   .social{order:5;margin-top:18px}
   .contact .left .social{margin-top:18px}
   .contact .mail{order:6;margin-top:14px}
@@ -434,7 +442,7 @@ p.body{font-size:17.5px;line-height:1.66;color:var(--body)}
   .hero .intro{font-size:16.5px}
   h2{font-size:24px}
   .contact h2{font-size:27px}
-  .contact .tags{order:4}
+  .contact .tags-block{order:4}
   .contact .left .social{order:5}
   .contact .mail{order:6}
   .form-card{order:7}
