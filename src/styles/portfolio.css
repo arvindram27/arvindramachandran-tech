@@ -527,9 +527,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 /* phone: the circle floats beside the opening lines, headline runs full width */
 @media (max-width:620px){
   .hero .wrap{display:block;padding:16px 0 26px}
-  .hero h1{font-size:28px;line-height:1.1;margin-top:0}
-  .hero .avatar{float:right;border-radius:var(--r-sm);border:1px solid var(--ink);width:128px;height:160px;margin:0 0 6px 16px;display:block;overflow:hidden}
-  .hero .avatar .avatar-img{border-radius:0;width:128px;height:160px;object-fit:cover;display:block}
+  .hero h1{font-size:26px;line-height:1.1;margin-top:0}
+  .hero .avatar{float:right;border-radius:var(--r-sm);border:1px solid var(--ink);width:112px;height:140px;margin:0 0 6px 16px;display:block;overflow:hidden}
+  .hero .avatar .avatar-img{border-radius:0;width:112px;height:140px;object-fit:cover;display:block}
   .hero .intro{margin-top:12px}
   .hero .facts{margin-top:16px}
   .hero .portrait{display:none}
