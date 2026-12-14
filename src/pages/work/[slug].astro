@@ -8,21 +8,22 @@ type Project = CollectionEntry<"projects">["data"];
 
 interface Props {
   project: Project;
+  slug: string;
 }
 
 export async function getStaticPaths() {
   const projects = await getCollection("projects");
   return projects.map((project) => ({
     params: { slug: project.id },
-    props: { project: project.data },
+    props: { project: project.data, slug: project.id },
   }));
 }
 
-const { project } = Astro.props;
+const { project, slug } = Astro.props;
 const repoLabel = project.repoUrl.replace(/^https?:\/\//, "");
 ---
 
-<Base title={project.meta.title} description={project.meta.description}>
+<Base title={project.meta.title} description={project.meta.description} image={`/og/work-${slug}.png`}>
   <section class="project">
     <div class="wrap grid" data-reveal>
       <div class="proj-top">

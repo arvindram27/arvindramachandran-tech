@@ -10,7 +10,8 @@
 //
 // Run via: npm run og
 
-import { mkdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdir, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -44,6 +45,64 @@ const markPoints = [
 const mark = markPoints.map(([x, y]) => `${x + 840},${y + 380}`).join(" ");
 const markEnd = markPoints[markPoints.length - 1];
 
+// Project cards use the same current card palette and layout rules as default.png.
+const CARD_PAPER = "#faf7f0";
+const CARD_INK = "#1a1510";
+const CARD_MUTED = "#6e6759";
+const CARD_LINE = "#e0ded6";
+
+function escapeXml(value) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function wrapSentence(sentence, maxChars) {
+  const words = sentence.split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    if (!line) line = word;
+    else if (`${line} ${word}`.length <= maxChars) line = `${line} ${word}`;
+    else {
+      lines.push(line);
+      line = word;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function wrapThesis(text) {
+  const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+  const lines = [];
+  for (const sentence of sentences) {
+    lines.push(...wrapSentence(sentence.trim(), 34));
+  }
+  return lines;
+}
+
+function projectSvg(project) {
+  const lines = wrapThesis(project.headline);
+  const thesis = lines
+    .map(
+      (line, index) =>
+        `<text x="76" y="${300 + index * 64}" font-family="${DISPLAY_FONT}" font-size="56" font-weight="500" letter-spacing="-1.2" fill="${CARD_INK}">${escapeXml(line)}</text>`,
+    )
+    .join("\n  ");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
+  <rect width="${WIDTH}" height="${HEIGHT}" fill="${CARD_PAPER}"/>
+  <text x="76" y="100" font-family="${MONO_FONT}" font-size="30" letter-spacing="3.2" fill="${CARD_MUTED}">${escapeXml(project.name.toUpperCase())}</text>
+  ${thesis}
+  <rect x="76" y="470" width="${WIDTH - 152}" height="2" fill="${CARD_LINE}"/>
+  <text x="76" y="536" font-family="${MONO_FONT}" font-size="30" letter-spacing="2" fill="${CARD_MUTED}">arvindramachandran.tech</text>
+</svg>`;
+}
+
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
   <rect width="${WIDTH}" height="${HEIGHT}" fill="${PAPER}"/>
   <rect x="24" y="24" width="${WIDTH - 48}" height="${HEIGHT - 48}" fill="none" stroke="${LINE}" stroke-width="2"/>
@@ -63,10 +122,27 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${
 </svg>`;
 
 async function main() {
-  const out = path.join(root, "public", "og", "default.png");
-  await mkdir(path.dirname(out), { recursive: true });
-  await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(out);
-  console.log(`OG card written: ${path.relative(root, out)} (${WIDTH}x${HEIGHT})`);
+  const outDir = path.join(root, "public", "og");
+  await mkdir(outDir, { recursive: true });
+
+  const defaultOut = path.join(outDir, "default.png");
+  if (existsSync(defaultOut)) {
+    console.log(`OG card kept: ${path.relative(root, defaultOut)}`);
+  } else {
+    await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(defaultOut);
+    console.log(`OG card written: ${path.relative(root, defaultOut)} (${WIDTH}x${HEIGHT})`);
+  }
+
+  const projectsDir = path.join(root, "src", "content", "projects");
+  const files = (await readdir(projectsDir)).filter((file) => file.endsWith(".json")).sort();
+
+  for (const file of files) {
+    const slug = file.replace(/\.json$/, "");
+    const project = JSON.parse(await readFile(path.join(projectsDir, file), "utf8"));
+    const out = path.join(outDir, `work-${slug}.png`);
+    await sharp(Buffer.from(projectSvg(project))).png({ compressionLevel: 9 }).toFile(out);
+    console.log(`OG card written: ${path.relative(root, out)} (${WIDTH}x${HEIGHT})`);
+  }
 }
 
 main().catch((err) => {
