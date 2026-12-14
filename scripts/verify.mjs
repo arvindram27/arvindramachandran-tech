@@ -235,7 +235,7 @@ try {
       window.__portfolioClientNav.loads += 1;
     });
   });
-  await clientPage.locator('a[href="/work/cartproof"]').click();
+  await clientPage.locator('a.proj-cta[href="/work/cartproof"]').click();
   await clientPage.waitForFunction(
     () =>
       location.pathname === "/work/cartproof" &&

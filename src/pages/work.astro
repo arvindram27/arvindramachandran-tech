@@ -30,6 +30,7 @@ const projects = (await getCollection("projects")).sort(
           </div>
           <h2>{project.data.headline}</h2>
           <p class="proj-lead">{project.data.tagline}</p>
+          <a class="proj-cta" href={`/work/${project.id}`}>Read the case study <span class="arrow" aria-hidden="true">→</span></a>
         </div>
       </section>
     ))
