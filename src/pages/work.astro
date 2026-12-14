@@ -26,7 +26,7 @@ const projects = (await getCollection("projects")).sort(
         <div class="wrap grid" data-reveal>
           <div class="proj-top">
             <span class="proj-idx">{String(project.data.order).padStart(2, "0")}</span>
-            <a class="proj-link" href={`/work/${project.id}`}>{project.data.name}</a>
+            <span class="proj-name">{project.data.name}</span>
           </div>
           <h2>{project.data.headline}</h2>
           <p class="proj-lead">{project.data.tagline}</p>
