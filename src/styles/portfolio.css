@@ -368,11 +368,11 @@ p.body{font-size:17.5px;line-height:1.66;color:var(--body)}
   .contact .wrap > .eyebrow{order:1}
   .contact h2{order:2;margin-top:10px;font-size:30px}
   .contact .intro{order:3;margin-top:14px;max-width:none}
-  .form-card{order:4;margin-top:26px;padding:24px 20px;border-radius:var(--r-lg)}
-  .tags{order:5;margin-top:24px}
-  .social{order:6;margin-top:18px}
+  .form-card{order:7;margin-top:26px;padding:24px 20px;border-radius:var(--r-lg)}
+  .tags{order:4;margin-top:24px}
+  .social{order:5;margin-top:18px}
   .contact .left .social{margin-top:18px}
-  .contact .mail{order:7;margin-top:14px}
+  .contact .mail{order:6;margin-top:14px}
   .frow{display:block}
   .field{margin-bottom:18px}
   .cform input[type=text],.cform input[type=email],.cform textarea{font-size:17px;padding:10px 0 12px}
