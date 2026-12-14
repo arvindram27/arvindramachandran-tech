@@ -2,6 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
+import { getLatestCommitDate } from "../../lib/latest-commit";
 import "../../styles/portfolio.css";
 
 type Project = CollectionEntry<"projects">["data"];
@@ -9,17 +10,25 @@ type Project = CollectionEntry<"projects">["data"];
 interface Props {
   project: Project;
   slug: string;
+  latestCommit: string | null;
 }
 
 export async function getStaticPaths() {
   const projects = await getCollection("projects");
-  return projects.map((project) => ({
+  const latestCommits = await Promise.all(
+    projects.map((project) => getLatestCommitDate(project.data.repoUrl)),
+  );
+  return projects.map((project, index) => ({
     params: { slug: project.id },
-    props: { project: project.data, slug: project.id },
+    props: {
+      project: project.data,
+      slug: project.id,
+      latestCommit: latestCommits[index] ?? null,
+    },
   }));
 }
 
-const { project, slug } = Astro.props;
+const { project, slug, latestCommit } = Astro.props;
 const repoLabel = project.repoUrl.replace(/^https?:\/\//, "");
 ---
 
@@ -28,6 +37,7 @@ const repoLabel = project.repoUrl.replace(/^https?:\/\//, "");
     <div class="wrap grid" data-reveal>
       <div class="proj-top">
         <span class="proj-idx">{project.name}</span>
+        {latestCommit && <span class="last-commit">Last commit {latestCommit}</span>}
         <a class="proj-link" href={project.repoUrl}>{repoLabel}</a>
       </div>
       <h2>{project.headline}</h2>
