@@ -152,7 +152,7 @@ p.body{font-size:17.5px;line-height:1.66;color:var(--body)}
 .kv .v{color:#ded6c5}
 /* ---------- contact ---------- */
 html:has(#contact:target){scroll-padding-top:0}
-#contact{scroll-margin-top:112px}
+#contact{scroll-margin-top:68px}
 @media (min-width:621px){
   #contact{scroll-margin-top:77px;padding-bottom:190px}
 }
