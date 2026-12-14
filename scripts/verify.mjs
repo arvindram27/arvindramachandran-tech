@@ -161,6 +161,20 @@ try {
           alignment <= 1,
           `${alignment.toFixed(2)}px apart, allowed 1px`,
         );
+        const portrait = await page.evaluate(() => {
+          const image = document.querySelector(".hero .portrait img");
+          return {
+            width: image?.getAttribute("width") ?? "",
+            height: image?.getAttribute("height") ?? "",
+            srcset: image?.getAttribute("srcset") ?? "",
+          };
+        });
+        const portraitCandidates = portrait.srcset.split(",").filter((item) => item.trim()).length;
+        check(
+          `Home portrait has dimensions and a responsive srcset (${viewport.width}px)`,
+          portrait.width.length > 0 && portrait.height.length > 0 && portraitCandidates >= 3,
+          `${portrait.width}x${portrait.height}, ${portraitCandidates} candidates`,
+        );
       }
 
       if (route.name === "work") {
