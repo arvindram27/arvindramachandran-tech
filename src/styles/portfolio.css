@@ -429,6 +429,10 @@ p.body{font-size:17.5px;line-height:1.66;color:var(--body)}
   .hero .intro{font-size:16.5px}
   h2{font-size:24px}
   .contact h2{font-size:27px}
+  .contact .tags{order:4}
+  .contact .left .social{order:5}
+  .contact .mail{order:6}
+  .form-card{order:7}
   .path-in{padding:24px 18px 22px}
   .work-head h1{font-size:30px}
   .project h2{font-size:23px}
