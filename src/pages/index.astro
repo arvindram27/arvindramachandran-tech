@@ -1,6 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
 import { homeJsonLd } from "../data/jsonld";
+import { Picture } from "astro:assets";
+import avatarImage from "../assets/arvind-avatar-140.jpg";
+import portraitImage from "../assets/arvind-portrait-760.jpg";
 import "../styles/portfolio.css";
 ---
 
@@ -18,17 +21,30 @@ import "../styles/portfolio.css";
         <span class="mask"><span class="line">security and reliability of</span></span>
         <span class="mask"><span class="line">agentic systems.</span></span>
       </h1>
-      <img class="avatar" src="arvind-avatar-140.jpg" width="140" height="140" alt="" aria-hidden="true">
+      <Picture
+        class="avatar"
+        pictureAttributes={{ class: "avatar" }}
+        src={avatarImage}
+        formats={["avif", "webp"]}
+        widths={[60, 120, 140]}
+        sizes="60px"
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        decoding="async"
+      />
       <p class="intro">I trained as a mechanical engineer and spent six years on civil service exams before I started building data and AI systems. Everything here is public, including the parts that do not work yet.</p>
 
       <figure class="portrait">
-        <picture>
-          <source media="(max-width:620px)" srcset="arvind-portrait-420sq.jpg">
-          <img src="arvind-portrait-760.jpg"
-               srcset="arvind-portrait-480.jpg 480w, arvind-portrait-760.jpg 760w"
-               sizes="(max-width:900px) 300px, 277px"
-               width="760" height="950" alt="Arvind Ramachandran" decoding="async">
-        </picture>
+        <Picture
+          src={portraitImage}
+          formats={["avif", "webp"]}
+          widths={[277, 480, 760]}
+          sizes="(max-width:900px) 300px, 277px"
+          alt="Arvind Ramachandran"
+          loading="eager"
+          decoding="async"
+        />
         <figcaption>Chennai, 2026</figcaption>
       </figure>
       <dl class="facts">
