@@ -51,8 +51,12 @@ const pageTitle = title ?? `${site.name} · ${site.hero.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site).href;
 const jsonLdBlocks = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
-const portfolioRoutes = ["/", "/work", "/journey"];
-const isPortfolio = portfolioRoutes.includes(Astro.url.pathname);
+const pathname = Astro.url.pathname;
+const isPortfolio =
+  pathname === "/" ||
+  pathname === "/journey" ||
+  pathname === "/work" ||
+  pathname.startsWith("/work/");
 ---
 
 <html lang="en">

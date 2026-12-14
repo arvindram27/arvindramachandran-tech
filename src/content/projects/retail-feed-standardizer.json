@@ -1,0 +1,96 @@
+{
+  "order": 2,
+  "name": "Retail Feed Standardizer",
+  "headline": "Rows that cannot be trusted get a reason, not a silent drop.",
+  "tagline": "Retail sales arrive from different systems in different money formats. This pipeline loads what is valid, quarantines the rest with a reason, and proves on every run that the rows in equal the rows loaded plus the rows quarantined.",
+  "lead": [
+    "Two retailer feeds land in one table. Every row is accounted for.",
+    "Two retailer feeds land in one standard table. Feed A is a store export in CSV. Feed B is an ecommerce feed, one JSON object per line. The same sale arrives with a different field name, a different date format and a different money format.",
+    "Dropping a row that cannot be parsed is the easy move. It is also how totals stop adding up. This pipeline keeps every row. A valid row lands in the standard Delta table. A refused row lands in quarantine with the rule that refused it. The run does not pass unless the rows in equal the rows loaded plus the rows quarantined, per feed and per currency."
+  ],
+  "stack": "PySpark · Delta Lake · Docker · pytest · 90 tests",
+  "repoUrl": "https://github.com/arvindram27/retail-feed-standardizer",
+  "decisionNote": "docs/02_decision_log.md, entries D1 to D14",
+  "evidence": {
+    "file": "docs/05_evidence_log.md",
+    "meta": "· run g3-real-001",
+    "rows": [
+      {
+        "kind": "kv",
+        "label": "Files",
+        "value": "3 files · 29 rows in"
+      },
+      {
+        "kind": "kv",
+        "label": "Rows",
+        "value": "10 loaded · 19 quarantined"
+      },
+      {
+        "kind": "kv",
+        "label": "INR",
+        "value": "3865.50 loaded"
+      },
+      {
+        "kind": "kv",
+        "label": "File 3",
+        "value": "R1002 DUPLICATE_ACROSS_FILES · R1003 CONFLICT_ACROSS_FILES · R1020 loaded once"
+      },
+      {
+        "kind": "kv",
+        "label": "Tests",
+        "value": "90 passed, 0 failed"
+      }
+    ],
+    "foot": "One run over three fixture files. Rows in equal rows loaded plus rows quarantined. Read back from the saved tables: 10 standard rows, 19 quarantine rows, 6 control rows."
+  },
+  "decisions": [
+    {
+      "title": "One row per source record",
+      "body": "Several orders for the same product on the same day are real, separate sales. Collapsing them would hide sales and break the promise that every input row is accounted for. Daily totals come from a view later.",
+      "rejected": "one row per product per day, built during ingestion. It would lose transactions and make reconciliation against the input rows impossible."
+    },
+    {
+      "title": "Quarantine instead of overwrite",
+      "body": "A conflicting row is quarantined and never overwrites a loaded row. The project has to be able to explain why a number changed. A silent overwrite destroys the explanation.",
+      "rejected": "last write wins. It hides conflicts and makes totals depend on arrival order."
+    },
+    {
+      "title": "No silent rounding and no silent null",
+      "body": "A valid amount is a finite decimal with at most two places after scaling. Anything else is BAD_TYPE and the row is quarantined. Rounding would change reported money without telling anyone. Null would hide a bad value inside a row that looks valid.",
+      "rejected": "rounding to two places, or coercing bad values to null. Both make value reconciliation untrustworthy."
+    },
+    {
+      "title": "Identity is the source system plus the record id",
+      "body": "A record id is only unique inside the system that issued it. Currency is a business attribute, so a changed currency is a changed record rather than a different record.",
+      "rejected": "putting currency in the key. The same sale could then arrive twice under two currencies and load twice."
+    },
+    {
+      "title": "A record id that already loaded does not load again",
+      "body": "Every file is checked against the standard table before anything is written. For the same source system, a record id that already loaded with the same content hash is quarantined as DUPLICATE_ACROSS_FILES. The same id with a different hash is CONFLICT_ACROSS_FILES. A row that already failed a row rule keeps its original reason. The resolved rows are frozen once before the started control row and before both writes, so the three files run in a fixed order and a later file cannot change what an earlier one resolved.",
+      "rejected": "comparing record ids across source systems. A record id is only unique inside the system that issued it."
+    },
+    {
+      "title": "Reconciliation compares two independent sides",
+      "body": "The expected side is parsed on the driver before the write. The persisted side is read back from Delta and filtered by the four identity columns. A check that compares a value with itself proves nothing.",
+      "rejected": "trusting the counts the write returned."
+    }
+  ],
+  "after": {
+    "whatDoesNotWork": [
+      "Synthetic data only. Three fixture files and 29 data rows in the recorded run. Spark reads each file on the driver and validates in local mode, so the run proves the accounting, not the scale.",
+      "The four table writes are separate appends, not one atomic commit. A failure between the started row and the completed row can leave a partial write. No crash recovery is claimed.",
+      "Replay handling is not in the published repo. A second run into a folder that already holds tables can add the same rows again.",
+      "Every field read back nullable, so the saved tables do not enforce NOT NULL."
+    ],
+    "doesNotProve": [
+      "The counts reconcile for these three fixtures. That is not a claim about arbitrary retailer files. There is no throughput or accuracy number on this page because none has been measured. One run, one Docker image, no CI and no Databricks run.",
+      "The freeze is the one mechanism I cannot point at a failing test for. The suite went from 6 failures in 89 tests to 90 of 90 after the change, which fits a lazy re-read of the stored table between the two writes. No test shows the unfrozen frame changing, so it is consistent with the fix rather than proof of it."
+    ],
+    "howToCheck": "The evidence log in the repo carries both recorded runs, the two-file run from 17 November and the three-file run g3-real-001 from 18 November, each against the frozen manifest. The decision log has fourteen manifest. entries, each with the option I rejected. The seven row rules have ids in validation.py, so a quarantined row can be traced from the file to the rule that refused it.",
+    "differently": "I would wire the source into the in-file duplicate check from the start instead of finding it through 17 failing tests."
+  },
+  "meta": {
+    "title": "Retail Feed Standardizer · Arvind Ramachandran",
+    "description": "Two retailer feeds into one standard table, with every row loaded or quarantined with a reason and the counts reconciled per feed and per currency."
+  }
+}

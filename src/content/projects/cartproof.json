@@ -1,0 +1,92 @@
+{
+  "order": 3,
+  "name": "CartProof",
+  "headline": "The model said the item was added. The cart disagreed.",
+  "tagline": "CartProof reads the cart, compares it with the frozen baseline and the requested change, then repairs a partial result in one bounded step.",
+  "lead": [
+    "Shopping demos end with the model saying it worked. I do not take that as evidence. In the recorded run one add was dropped on purpose before it reached Shopify, so the mismatch the check saw was a real cart state and not a simulated one. The verdict came back PARTIAL with one A missing. One recovery add restored it and the B that was already there stayed put."
+  ],
+  "stack": "Meta model calls · Shopify Storefront API · Python · loopback UI · 92 second demo",
+  "repoUrl": "https://github.com/arvindram27/CartProof",
+  "decisionNote": "from the README and the run record",
+  "evidence": {
+    "file": "live run",
+    "meta": "5 Nov 2026",
+    "rows": [
+      {
+        "kind": "kv",
+        "label": "model",
+        "value": "Meta muse-spark-1.3"
+      },
+      {
+        "kind": "kv",
+        "label": "fault",
+        "value": "one add dropped before send"
+      },
+      {
+        "kind": "kv",
+        "label": "verdict",
+        "value": "PARTIAL: missing A x1"
+      },
+      {
+        "kind": "kv",
+        "label": "recovery",
+        "value": "one add, then a fresh check"
+      },
+      {
+        "kind": "kv",
+        "label": "final cart",
+        "value": "A=2 / B=1, B preserved"
+      },
+      {
+        "kind": "kv",
+        "label": "usage",
+        "value": "5 model calls, 16 Shopify requests"
+      }
+    ],
+    "foot": "The drop is deliberate, not a provider outage. COMPLETE describes the saved checked read, not a promise about the cart later."
+  },
+  "decisions": [
+    {
+      "title": "The cart decides, not the claim",
+      "body": "The verifier compares observed cart state with a frozen baseline and the requested change. A model's claim of success is never used as the observed state.",
+      "rejected": "trusting the tool result the agent returned. That is the thing being tested."
+    },
+    {
+      "title": "The fault is injected before the send",
+      "body": "The selected action is dropped before any Shopify mutation. The drop is labelled as deliberate everywhere it appears.",
+      "rejected": "faking the fault inside the verifier. A checker that only meets faults it invented has tested nothing."
+    },
+    {
+      "title": "A newer read invalidates the verdict",
+      "body": "Any later read of the cart makes the current verdict stale until that read has been checked. The UI keeps pending, PARTIAL, UNKNOWN, failure and terminal COMPLETE apart.",
+      "rejected": "holding the last verdict. A COMPLETE from a minute ago says nothing about the cart now."
+    },
+    {
+      "title": "Unknown blocks completion",
+      "body": "Uncertain ownership or an unknown commit stops the run instead of guessing. Recovery is bounded and has to preserve the items already in the baseline cart.",
+      "rejected": "retrying until the cart matches. That turns a detected fault into an undisclosed retry loop."
+    },
+    {
+      "title": "Caps and cleanup are part of the run",
+      "body": "Six model calls, 8,192 output tokens per call, 20 Shopify requests and a 360 second worker limit. Terminal COMPLETE is published only after the worker evidence and the process cleanup pass.",
+      "rejected": "letting the verifier declare the run complete on its own."
+    }
+  ],
+  "after": {
+    "whatDoesNotWork": [
+      "Shopify writes here have no atomic cart version guard. The check detects state after the fact. It does not make a concurrent merchant write atomic.",
+      "The 122 passing tests are focused offline validation. They are not 122 live cases.",
+      "The owned mock store has its own version contract. That contract is never attributed to Shopify."
+    ],
+    "doesNotProve": [
+      "The dropped action proves this controlled case. It does not prove recovery from every timeout or outage. It says nothing about a general shopping service. COMPLETE describes the saved checked read, not a promise about the cart a minute later."
+    ],
+    "howToCheck": "The README carries the verified run table with the model, the request counts and the final cart. The limits list sits right below it. The offline harness shows the version guarded path on the owned mock store.",
+    "differently": "I would build the version guard before the check, because a check only catches a bad write after it lands."
+  },
+  "meta": {
+    "title": "CartProof · Arvind Ramachandran",
+    "description": "An agent's claim is checked against the cart it changed. A recorded run, a deliberate fault, one bounded recovery and the limits written down next to the result."
+  }
+}

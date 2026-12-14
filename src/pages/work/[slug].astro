@@ -1,0 +1,109 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+import "../../styles/portfolio.css";
+
+type Project = CollectionEntry<"projects">["data"];
+
+interface Props {
+  project: Project;
+}
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project: project.data },
+  }));
+}
+
+const { project } = Astro.props;
+const repoLabel = project.repoUrl.replace(/^https?:\/\//, "");
+---
+
+<Base title={project.meta.title} description={project.meta.description}>
+  <section class="project">
+    <div class="wrap grid" data-reveal>
+      <div class="proj-top">
+        <span class="proj-idx">{project.name}</span>
+        <a class="proj-link" href={project.repoUrl}>{repoLabel}</a>
+      </div>
+      <h2>{project.headline}</h2>
+      <p class="proj-lead">{project.tagline}</p>
+      <div class="proj-left">
+        <div class="proj-body">
+          {project.lead.map((paragraph) => <p class="body">{paragraph}</p>)}
+        </div>
+        <div class="stack">{project.stack}</div>
+      </div>
+
+      <div class="panel" data-typing>
+        <div class="panel-head"><b>{project.evidence.file}</b><span>{project.evidence.meta}</span></div>
+        <div class="panel-body">
+          {
+            project.evidence.rows.map((row) =>
+              row.kind === "query" ? (
+                <>
+                  <div class="q" data-type={row.query}>{row.query}</div>
+                  <div class:list={["r", row.pass && "pass"]}>
+                    <span class="code">{row.code}</span>
+                    <span>{row.text}</span>
+                  </div>
+                </>
+              ) : (
+                <div class="kv">
+                  <span class="k">{row.label}</span>
+                  <span class="v">{row.value}</span>
+                </div>
+              ),
+            )
+          }
+        </div>
+        <div class="panel-foot">{project.evidence.foot}</div>
+      </div>
+
+      <div class="dec-wrap">
+        <div class="dec-title">
+          <span class="eyebrow">Decisions</span>
+          <span class="dec-note">{project.decisionNote}</span>
+        </div>
+        {
+          project.decisions.map((decision) => (
+            <div class="dec">
+              <div class="what">{decision.title}</div>
+              <div class="why">
+                <p>{decision.body}</p>
+                <p class="rej"><b>Rejected:</b> {decision.rejected}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="after">
+        <div>
+          <h4>What does not work yet</h4>
+          <ul>
+            {project.after.whatDoesNotWork.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+        <div class="refl-wrap">
+          <h4>What this does not prove</h4>
+          {project.after.doesNotProve.map((paragraph) => <p class="refl">{paragraph}</p>)}
+        </div>
+        <div class="refl-wrap">
+          <h4>How to check it yourself</h4>
+          <p class="refl">{project.after.howToCheck}</p>
+        </div>
+        <div class="refl-wrap">
+          <h4>What I would do differently</h4>
+          <p class="refl">{project.after.differently}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>import "../../scripts/reveal.js";</script>
+<script>import "../../scripts/work.js";</script>

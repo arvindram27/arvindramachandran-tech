@@ -99,6 +99,7 @@ try {
   const routes = [
     { name: "home", path: "/" },
     { name: "work", path: "/work" },
+    { name: "cartproof", path: "/work/cartproof" },
     { name: "journey", path: "/journey" },
   ];
 
@@ -163,14 +164,30 @@ try {
       }
 
       if (route.name === "work") {
+        const hrefs = await page.locator('a[href^="/work/"]').evaluateAll((elements) =>
+          elements.map((element) => element.getAttribute("href")),
+        );
+        const expectedProjects = [
+          "/work/retail-insights-copilot",
+          "/work/retail-feed-standardizer",
+          "/work/cartproof",
+        ];
+        check(
+          `Work page links to each project page (${viewport.width}px)`,
+          expectedProjects.every((href) => hrefs.includes(href)),
+          `found ${hrefs.join(", ")}`,
+        );
+      }
+
+      if (route.name === "cartproof") {
         const stackSizes = await page.locator(".project .stack").evaluateAll((elements) =>
           elements.map((element) => getComputedStyle(element).fontSize),
         );
         const expectedStack = viewport.width === 1440 ? "13px" : "12.5px";
         check(
-          `Work stack line font sizes (${viewport.width}px)`,
-          stackSizes.length === 3 && stackSizes.every((size) => size === expectedStack),
-          `${stackSizes.join(", ")}, expected three at ${expectedStack}`,
+          `CartProof stack line font size (${viewport.width}px)`,
+          stackSizes.length === 1 && stackSizes.every((size) => size === expectedStack),
+          `${stackSizes.join(", ")}, expected one at ${expectedStack}`,
         );
       }
 
