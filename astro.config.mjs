@@ -8,6 +8,10 @@ export default defineConfig({
   // One trailing-slash policy across the site: no trailing slash, except for the root
   // URL itself (which is what the canonical tag and the sitemap emit for "/").
   trailingSlash: "never",
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "viewport",
+  },
   integrations: [sitemap()],
   build: {
     inlineStylesheets: "always",

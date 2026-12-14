@@ -4,6 +4,7 @@ import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
+import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -61,9 +62,20 @@ const isPortfolio =
 
 <html lang="en">
   <head>
-    <script is:inline>if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('motion'); }</script>
+    <script is:inline>
+      (() => {
+        const applyMotion = () => {
+          if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            document.documentElement.classList.add("motion");
+          }
+        };
+        applyMotion();
+        document.addEventListener("astro:page-load", applyMotion);
+      })();
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ClientRouter />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -113,15 +125,23 @@ const isPortfolio =
     </main>
     {!bare && (isPortfolio ? <PortfolioFooter /> : <Footer />)}
     <script>
-      const revealables = document.querySelectorAll("[data-reveal]");
+      let revealObserver: IntersectionObserver | undefined;
 
-      if (
-        revealables.length > 0 &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
+      const initReveals = () => {
+        revealObserver?.disconnect();
+        revealObserver = undefined;
+
+        const revealables = document.querySelectorAll("[data-reveal]");
+        if (
+          revealables.length === 0 ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          return;
+        }
+
         for (const el of revealables) el.classList.add("reveal-hidden");
 
-        const reveal = new IntersectionObserver(
+        revealObserver = new IntersectionObserver(
           (entries, observer) => {
             for (const entry of entries) {
               if (entry.isIntersecting) {
@@ -133,8 +153,10 @@ const isPortfolio =
           },
           { threshold: 0.15 },
         );
-        for (const el of revealables) reveal.observe(el);
-      }
+        for (const el of revealables) revealObserver.observe(el);
+      };
+
+      document.addEventListener("astro:page-load", initReveals);
     </script>
     <script>import "../scripts/nav.js";</script>
   </body>

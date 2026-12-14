@@ -1,11 +1,19 @@
 (function () {
-  if (!document.documentElement.classList.contains("motion")) return;
+  var cleanups = [];
 
-  var panels = document.querySelectorAll("[data-typing]");
-  if (!panels.length || !("IntersectionObserver" in window)) return;
+  function init() {
+    for (var c = 0; c < cleanups.length; c++) cleanups[c]();
+    cleanups = [];
 
-  for (var p = 0; p < panels.length; p++) {
-    initPanel(panels[p]);
+    if (!document.documentElement.classList.contains("motion")) return;
+
+    var panels = document.querySelectorAll("[data-typing]");
+    if (!panels.length || !("IntersectionObserver" in window)) return;
+
+    for (var p = 0; p < panels.length; p++) {
+      var cleanup = initPanel(panels[p]);
+      if (cleanup) cleanups.push(cleanup);
+    }
   }
 
   function initPanel(panel) {
@@ -36,17 +44,19 @@
       }
     }
 
-    if (!units.length) return;
+    if (!units.length) return null;
 
     for (i = 0; i < units.length; i++) {
       if (units[i].revealEl) units[i].revealEl.style.opacity = "0";
     }
 
-    var ready = false, started = false, cancelled = false, done = false, vio = null;
+    var ready = false, started = false, cancelled = false, done = false, vio = null, pio = null;
+    var timers = [];
 
     // Reserve every line or row at its final height first, so typing cannot
     // reflow the panel or shift anything below it, at any width.
     function reserve() {
+      if (cancelled) return;
       for (var i = 0; i < units.length; i++) {
         units[i].typeEl.textContent = units[i].full;
         units[i].measureEl.style.minHeight = units[i].measureEl.offsetHeight + "px";
@@ -106,12 +116,12 @@
             unit.revealEl.style.opacity = "1";
           }
           index++;
-          setTimeout(next, 200);
+          timers.push(setTimeout(next, 200));
         });
       })();
     }
 
-    var pio = new IntersectionObserver(
+    pio = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting && !started) {
@@ -138,9 +148,22 @@
     vio.observe(panel);
 
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(reserve);
+      document.fonts.ready.then(function () {
+        if (!cancelled) reserve();
+      });
     } else {
       reserve();
     }
+
+    return function () {
+      cancelled = true;
+      done = true;
+      if (pio) pio.disconnect();
+      if (vio) vio.disconnect();
+      for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+      timers = [];
+    };
   }
+
+  document.addEventListener("astro:page-load", init);
 })();
