@@ -1,5 +1,6 @@
 (function () {
   var cleanups = [];
+  var ROW_MS = 420;
 
   function init() {
     for (var c = 0; c < cleanups.length; c++) cleanups[c]();
@@ -85,16 +86,14 @@
     }
 
     function typeLine(el, str, complete) {
-      var shown = -1, start = 0;
-      function frame(ts) {
+      var start = 0;
+      function frame(now) {
         if (cancelled) return;
-        if (!start) start = ts;
-        var n = Math.min(str.length, Math.floor((ts - start) / 18));
-        if (n !== shown) {
-          shown = n;
-          el.textContent = str.slice(0, n);
-        }
-        if (n < str.length) {
+        if (!start) start = now;
+        var progress = Math.min(1, (now - start) / ROW_MS);
+        var shown = Math.round(progress * str.length);
+        el.textContent = str.slice(0, shown);
+        if (progress < 1) {
           requestAnimationFrame(frame);
         } else {
           complete();
