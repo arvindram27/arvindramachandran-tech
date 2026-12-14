@@ -53,7 +53,14 @@ import "../styles/portfolio.css";
 
 <script>import "../scripts/reveal.js";</script>
 <script>
-  (function () {
+  let cleanupJourney: (() => void) | undefined;
+
+  const initJourney = () => {
+    if (cleanupJourney) {
+      cleanupJourney();
+      cleanupJourney = undefined;
+    }
+
     const track = document.querySelector<HTMLElement>(".jrn-track");
     if (!track) return;
     if (!document.documentElement.classList.contains("motion")) return;
@@ -85,7 +92,16 @@ import "../styles/portfolio.css";
       { threshold: 0.15 },
     );
 
+    const onResize = () => updateFill();
+
     entries.forEach((e) => io.observe(e));
-    window.addEventListener("resize", updateFill);
-  })();
+    window.addEventListener("resize", onResize);
+
+    cleanupJourney = () => {
+      io.disconnect();
+      window.removeEventListener("resize", onResize);
+    };
+  };
+
+  document.addEventListener("astro:page-load", initJourney);
 </script>

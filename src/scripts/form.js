@@ -1,7 +1,9 @@
 /* contact form controller, the states the markup promises */
 (function(){
+  function initForm(){
   var form=document.querySelector('[data-contact-form]');
-  if(!form) return;
+  if(!form || form.dataset.controllerReady==='true') return;
+  form.dataset.controllerReady='true';
   var submit=form.querySelector('[data-contact-submit]');
   var statusEl=form.querySelector('[data-contact-status]');
   var successEl=document.querySelector('[data-contact-success]');
@@ -87,4 +89,6 @@
         setBusy(false);
       });
   });
+  }
+  document.addEventListener('astro:page-load', initForm);
 })();

@@ -2,7 +2,10 @@
 import Base from "../../layouts/Base.astro";
 ---
 <Base title="Arsenal commercial case study | Arvind Ramachandran" description="A source-based study of Arsenal sponsorship, community identity and the economics of sporting success, with charts and verified figures." type="article">
-<script is:inline>document.documentElement.classList.add('js');</script>
+<script is:inline>
+document.documentElement.classList.add('js');
+document.addEventListener('astro:page-load', function(){ document.documentElement.classList.add('js'); });
+</script>
 <div class="research">
 <header>
 <p class="eyebrow">INDEPENDENT RESEARCH · 24 NOVEMBER 2026</p>
@@ -449,37 +452,55 @@ footer p{font-size:1rem;color:var(--color-muted,#5a5a54)}
 </style>
 
 <script is:inline>
-document.documentElement.classList.add('js');
 (function(){
-  // chart tabs
-  var tabs=[].slice.call(document.querySelectorAll('.tabsbar [role=tab]'));
-  function show(id){tabs.forEach(function(b){var on=b.getAttribute('data-t')===id;b.setAttribute('aria-selected',on);document.getElementById(b.getAttribute('data-t')).classList.toggle('on',on);});}
-  tabs.forEach(function(b,i){b.addEventListener('click',function(){show(b.getAttribute('data-t'));});
-    b.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var n=(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[n].focus();show(tabs[n].getAttribute('data-t'));e.preventDefault();}});});
-  // timeline stepper
-  var st=document.querySelector('.stepper');
-  if(st){var items=[].slice.call(st.querySelectorAll('.tl')),cur=0;
-    var cnt=st.querySelector('.tlcount');
-    function go(n){cur=(n+items.length)%items.length;items.forEach(function(el,i){el.classList.toggle('on',i===cur);});cnt.textContent=(cur+1)+' of '+items.length;}
-    st.querySelector('.tlprev').addEventListener('click',function(){go(cur-1);});
-    st.querySelector('.tlnext').addEventListener('click',function(){go(cur+1);});
-    go(0);}
-  // references filter
-  var rf=[].slice.call(document.querySelectorAll('.refbar [data-f]'));
-  var rc=document.querySelector('.refcount');
-  rf.forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-f');
-    rf.forEach(function(x){x.classList.toggle('on',x===b);});
-    var n=0;[].slice.call(document.querySelectorAll('.refs .ref')).forEach(function(p){var on=f==='all'||p.classList.contains(f);p.style.display=on?'':'none';if(on)n++;});
-    if(rc)rc.textContent=n+' shown';});});
-  // value tooltips for chart marks
-  var tip=document.createElement('div');tip.className='tip';tip.hidden=true;document.body.appendChild(tip);
-  function place(g){var t=g.querySelector('title');if(!t)return;tip.textContent=g.getAttribute('aria-label')||t.textContent;tip.hidden=false;
-    var r=g.getBoundingClientRect();tip.style.left=(r.left+r.width/2+window.scrollX)+'px';tip.style.top=(r.top+window.scrollY-8)+'px';}
-  function hide(){tip.hidden=true;}
-  document.addEventListener('mouseover',function(e){var g=e.target.closest?e.target.closest('.bar'):null;if(g)place(g);});
-  document.addEventListener('mouseout',function(e){if(e.target.closest&&e.target.closest('.bar'))hide();});
-  document.addEventListener('focusin',function(e){var g=e.target.closest?e.target.closest('.bar'):null;if(g)place(g);});
-  document.addEventListener('focusout',function(e){if(e.target.closest&&e.target.closest('.bar'))hide();});
+  var cleanup = null;
+
+  function init(){
+    if(cleanup){cleanup();cleanup=null;}
+    document.documentElement.classList.add('js');
+    // chart tabs
+    var tabs=[].slice.call(document.querySelectorAll('.tabsbar [role=tab]'));
+    function show(id){tabs.forEach(function(b){var on=b.getAttribute('data-t')===id;b.setAttribute('aria-selected',on);document.getElementById(b.getAttribute('data-t')).classList.toggle('on',on);});}
+    tabs.forEach(function(b,i){b.addEventListener('click',function(){show(b.getAttribute('data-t'));});
+      b.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var n=(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[n].focus();show(tabs[n].getAttribute('data-t'));e.preventDefault();}});});
+    // timeline stepper
+    var st=document.querySelector('.stepper');
+    if(st){var items=[].slice.call(st.querySelectorAll('.tl')),cur=0;
+      var cnt=st.querySelector('.tlcount');
+      function go(n){cur=(n+items.length)%items.length;items.forEach(function(el,i){el.classList.toggle('on',i===cur);});cnt.textContent=(cur+1)+' of '+items.length;}
+      st.querySelector('.tlprev').addEventListener('click',function(){go(cur-1);});
+      st.querySelector('.tlnext').addEventListener('click',function(){go(cur+1);});
+      go(0);}
+    // references filter
+    var rf=[].slice.call(document.querySelectorAll('.refbar [data-f]'));
+    var rc=document.querySelector('.refcount');
+    rf.forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-f');
+      rf.forEach(function(x){x.classList.toggle('on',x===b);});
+      var n=0;[].slice.call(document.querySelectorAll('.refs .ref')).forEach(function(p){var on=f==='all'||p.classList.contains(f);p.style.display=on?'':'none';if(on)n++;});
+      if(rc)rc.textContent=n+' shown';});});
+    // value tooltips for chart marks
+    var tip=document.createElement('div');tip.className='tip';tip.hidden=true;document.body.appendChild(tip);
+    function place(g){var t=g.querySelector('title');if(!t)return;tip.textContent=g.getAttribute('aria-label')||t.textContent;tip.hidden=false;
+      var r=g.getBoundingClientRect();tip.style.left=(r.left+r.width/2+window.scrollX)+'px';tip.style.top=(r.top+window.scrollY-8)+'px';}
+    function hide(){tip.hidden=true;}
+    function onOver(e){var g=e.target.closest?e.target.closest('.bar'):null;if(g)place(g);}
+    function onOut(e){if(e.target.closest&&e.target.closest('.bar'))hide();}
+    function onFocusIn(e){var g=e.target.closest?e.target.closest('.bar'):null;if(g)place(g);}
+    function onFocusOut(e){if(e.target.closest&&e.target.closest('.bar'))hide();}
+    document.addEventListener('mouseover',onOver);
+    document.addEventListener('mouseout',onOut);
+    document.addEventListener('focusin',onFocusIn);
+    document.addEventListener('focusout',onFocusOut);
+    cleanup=function(){
+      document.removeEventListener('mouseover',onOver);
+      document.removeEventListener('mouseout',onOut);
+      document.removeEventListener('focusin',onFocusIn);
+      document.removeEventListener('focusout',onFocusOut);
+      tip.remove();
+    };
+  }
+
+  document.addEventListener('astro:page-load', init);
 })();
 </script>
 </Base>

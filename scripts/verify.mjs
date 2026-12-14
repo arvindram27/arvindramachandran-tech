@@ -224,6 +224,50 @@ try {
     await context.close();
   }
 
+  const clientContext = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+  });
+  const clientPage = await clientContext.newPage();
+  await clientPage.goto(`${baseUrl}/work`, { waitUntil: "networkidle" });
+  await clientPage.evaluate(() => {
+    window.__portfolioClientNav = { marker: "alive", loads: 0 };
+    document.addEventListener("astro:page-load", () => {
+      window.__portfolioClientNav.loads += 1;
+    });
+  });
+  await clientPage.locator('a[href="/work/cartproof"]').click();
+  await clientPage.waitForFunction(
+    () =>
+      location.pathname === "/work/cartproof" &&
+      (document.querySelector("main h2")?.textContent ?? "").includes("The model said"),
+    null,
+    { timeout: 10000 },
+  );
+  const headingVisible = await clientPage.locator("main h2").isVisible();
+  const clientNav = await clientPage.evaluate(() => ({
+    marker: window.__portfolioClientNav?.marker,
+    loads: window.__portfolioClientNav?.loads ?? 0,
+    pathname: location.pathname,
+    heading: document.querySelector("main h2")?.textContent?.trim() ?? "",
+    nav: [...document.querySelectorAll(".top .nav > a")].map((item) => item.textContent?.trim()),
+  }));
+  const expectedNav = ["Work", "Journey", "Contact", "Resume"];
+  check(
+    "Client-side navigation to CartProof keeps the page alive",
+    clientNav.marker === "alive" &&
+      clientNav.loads > 0 &&
+      clientNav.pathname === "/work/cartproof" &&
+      headingVisible &&
+      clientNav.heading.includes("The model said") &&
+      expectedNav.every((label) => clientNav.nav.includes(label)),
+    JSON.stringify(clientNav),
+  );
+  await clientPage.waitForTimeout(3000);
+  await clientPage.screenshot({
+    path: path.join(outputDir, "1440-client-cartproof.png"),
+  });
+  await clientContext.close();
+
   const reducedContext = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
